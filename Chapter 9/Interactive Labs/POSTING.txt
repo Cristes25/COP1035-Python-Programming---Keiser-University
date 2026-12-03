@@ -1,0 +1,45 @@
+POSTING CHECKLIST
+=================
+
+  Lab 9.1: From prompts to a window: the study-room door sign
+    students : 9.1.html  (upload as a file; open in a new window)
+    assignment instructions : blackboard/9.1_assignment.html  (paste in the editor's HTML/source view)
+    you only : instructor/9.1_guide.html
+
+  Lab 9.3: Grids and window attributes: the computer lab seat map
+    students : 9.3.html  (upload as a file; open in a new window)
+    assignment instructions : blackboard/9.3_assignment.html  (paste in the editor's HTML/source view)
+    you only : instructor/9.3_guide.html
+
+  Lab 9.4: Buttons, handlers and number fields: the coffee-bar bill splitter
+    students : 9.4.html  (upload as a file; open in a new window)
+    assignment instructions : blackboard/9.4_assignment.html  (paste in the editor's HTML/source view)
+    you only : instructor/9.4_guide.html
+
+  Lab 9.6: Instance variables and fail-safe input: the parking-garage counter
+    students : 9.6.html  (upload as a file; open in a new window)
+    assignment instructions : blackboard/9.6_assignment.html  (paste in the editor's HTML/source view)
+    you only : instructor/9.6_guide.html
+
+  Lab 9.7a: Panels, text areas and prompter boxes: the gym's workout log
+    students : 9.7a.html  (upload as a file; open in a new window)
+    assignment instructions : blackboard/9.7a_assignment.html  (paste in the editor's HTML/source view)
+    you only : instructor/9.7a_guide.html
+
+  Lab 9.7b: Choices, the Return key and hex colors: the smoothie order screen
+    students : 9.7b.html  (upload as a file; open in a new window)
+    assignment instructions : blackboard/9.7b_assignment.html  (paste in the editor's HTML/source view)
+    you only : instructor/9.7b_guide.html
+
+Optional: upload index.html together with every lab page in the same folder for a single entry point.
+
+Before posting
+  1. Open one lab from Blackboard as a student (Student Preview). Type in the editor and reload: if the code
+     is still there, saving works. If the page shows as text or nothing runs, your institution blocks scripts
+     in uploaded HTML: host the files on a web server and add links instead.
+  2. Create the Assignment, paste the instructions, then set points, due date and attempts in Blackboard.
+  3. Never upload the instructor/ folder where students can open it.
+
+Python labs run in the browser. Students need the page opened from a web address (Blackboard is fine) and,
+unless you built with --python-runtime, an internet connection the first time (about 12 MB, then cached).
+If you built with --python-runtime, upload the runtime/ folder next to the lab pages, keeping its structure.

@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Instructor guide · Grids and window attributes: the computer lab seat map</title>
+<style>
+:root{--paper:#FFFFFF;--ink:#1B1B18;--ink-2:#4A4944;--ink-3:#6A6962;--rule:#E2E0D8;--code-bg:#F7F6F2;--accent:#1F4E79;--accent-soft:#EAF0F6;
+  --c-kw:#7A2E8E;--c-str:#2E6B3A;--c-com:#6E6D66;--c-num:#A14C12;--c-fn:#1F4E79;--c-type:#0F6B6B;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 var(--sans)}
+.wrap{max-width:52rem;margin:0 auto;padding:3rem 1rem 4rem}
+.private{font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9B3127;border:1px solid #9B3127;display:inline-block;padding:.2rem .5rem;border-radius:4px}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-top:1.5rem}
+h1{font-family:var(--serif);font-size:2.2rem;line-height:1.15;margin:.4rem 0 1.5rem}
+h2{font-family:var(--serif);font-size:1.35rem;margin:2.5rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--rule)}
+h3{font-size:1rem;margin:1.5rem 0 .5rem}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:.05em .3em;border-radius:4px}
+pre.code-block,pre.output{background:var(--code-bg);border:1px solid var(--rule);border-radius:8px;padding:.9rem 1rem;overflow:auto;font:13px/1.6 var(--mono);margin:.5rem 0}
+pre code{background:none;padding:0}
+.file{font-family:var(--mono);font-size:.82rem;color:var(--ink-3)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.5rem 0}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+td code{word-break:break-all}
+.tag{font-size:.7rem;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.small{font-size:.85rem;color:var(--ink-3)}
+dt{font-weight:600;margin-top:1rem} dd{margin:.25rem 0 0 0;color:var(--ink-2)}
+.answer{background:var(--accent-soft);padding:.75rem 1rem;border-radius:8px;margin:.5rem 0 1rem}
+ol.reqs li{margin:.4rem 0}
+@media print{h2{break-after:avoid}pre{break-inside:avoid}}
+
+.t-k,.t-kd,.t-kn,.t-kr,.t-kt,.t-kc{color:var(--c-kw)}
+.t-s,.t-s1,.t-s2,.t-sa,.t-sb,.t-sc,.t-sd,.t-se,.t-sh,.t-si,.t-sx,.t-sr{color:var(--c-str)}
+.t-c,.t-c1,.t-cm,.t-cs,.t-cp,.t-ch{color:var(--c-com);font-style:italic}
+.t-m,.t-mi,.t-mf,.t-mh,.t-mo,.t-il{color:var(--c-num)}
+.t-nf,.t-fm{color:var(--c-fn)}
+.t-nc,.t-nn,.t-nt{color:var(--c-type)}
+.t-nb,.t-bp{color:var(--c-type)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="private">Instructor only &middot; do not post for students</span>
+  <div class="eyebrow">COP1035 · Python Programming · Lab 9.3</div>
+  <h1>Grids and window attributes: the computer lab seat map</h1>
+<h2>Objectives</h2><ul><li>Set a window&#x27;s attributes (resizability, background) with <code>EasyFrame</code> methods or its attribute dictionary</li><li>Place widgets in a grid with a nested loop, computing each widget&#x27;s row and column from the loop variables</li><li>Use <code>sticky = &quot;NSEW&quot;</code> and <code>columnspan</code> so a widget stays centered across several columns</li></ul>
+<h2>Requirements</h2><ol class="reqs"><li><strong>R1</strong> The window can&#x27;t be resized and its background is <code>&quot;lightgray&quot;</code>.</li><li><strong>R2</strong> The header label is at row 0, column 0, spans every seat column (<code>columnspan = seats</code>) and is centered with <code>sticky = &quot;NSEW&quot;</code>.</li><li><strong>R3</strong> A nested loop adds one label per seat: the outer loop goes through the rows, the inner through the seats. Seat <code>seatName(r, s)</code> sits at row <code>r + 1</code>, column <code>s</code>, with <code>sticky = &quot;NSEW&quot;</code>. No size is hard-coded.</li><li><strong>R4</strong> A seat whose name is in <code>outOfService</code> has a <code>&quot;red&quot;</code> foreground.</li><li><strong>R5</strong> The instructor&#x27;s station label is in the row after the last row of seats (<code>rows + 1</code>), spans every column and is centered.</li></ol>
+<h2>Before you code: warm-up and model answers</h2><ol><li><p>Run the starter. Which cell do all six seat labels land in, and which part of the loop decides that?</p><div class="answer"><p>All six land in row 1, column 0, so they overlap. The loop changes only the text: row = 1 and column = 0 are constants instead of being computed from the loop variable.</p></div></li></ol>
+<h2>Starter files</h2><div class="file">seatmap.py</div><pre class="code-block"><code><span class="t-sd">"""seatmap.py - the seat map shown on the screen at the door of</span>
+<span class="t-sd">computer lab 214."""</span>
+<span class="t-kn">from</span><span class="t-w"> </span><span class="t-nn">breezypythongui</span><span class="t-w"> </span><span class="t-kn">import</span> <span class="t-n">EasyFrame</span>
+
+
+<span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">seatName</span><span class="t-p">(</span><span class="t-n">rowIndex</span><span class="t-p">,</span> <span class="t-n">seatIndex</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""Returns a seat's name: row letter, then seat number.</span>
+<span class="t-sd">    seatName(0, 0) is "A1" and seatName(1, 2) is "B3"."""</span>
+    <span class="t-k">return</span> <span class="t-s2">"ABCDEFGH"</span><span class="t-p">[</span><span class="t-n">rowIndex</span><span class="t-p">]</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">seatIndex</span> <span class="t-o">+</span> <span class="t-mi">1</span><span class="t-p">)</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">SeatMap</span><span class="t-p">(</span><span class="t-n">EasyFrame</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""Shows every seat of the lab in a grid."""</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">rows</span> <span class="t-o">=</span> <span class="t-mi">4</span><span class="t-p">,</span> <span class="t-n">seats</span> <span class="t-o">=</span> <span class="t-mi">6</span><span class="t-p">,</span> <span class="t-n">outOfService</span> <span class="t-o">=</span> <span class="t-p">()):</span>
+<span class="t-w">        </span><span class="t-sd">"""Sets up a map of rows by seats. Seats named in outOfService</span>
+<span class="t-sd">        are shown in red."""</span>
+        <span class="t-n">EasyFrame</span><span class="t-o">.</span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">title</span> <span class="t-o">=</span> <span class="t-s2">"Lab 214 Seat Map"</span><span class="t-p">)</span>
+        <span class="t-c1"># TODO (R1): freeze the window's size and give it a</span>
+        <span class="t-c1"># "lightgray" background.</span>
+
+        <span class="t-c1"># TODO (R2): the header should span every column, centered.</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">addLabel</span><span class="t-p">(</span><span class="t-n">text</span> <span class="t-o">=</span> <span class="t-s2">"Lab 214 - front of the room"</span><span class="t-p">,</span>
+                      <span class="t-n">row</span> <span class="t-o">=</span> <span class="t-mi">0</span><span class="t-p">,</span> <span class="t-n">column</span> <span class="t-o">=</span> <span class="t-mi">0</span><span class="t-p">)</span>
+
+        <span class="t-c1"># TODO (R3): one label per seat, from a nested loop over the rows</span>
+        <span class="t-c1"># and the seats. This loop only draws row A, and every label</span>
+        <span class="t-c1"># lands in the same cell.</span>
+        <span class="t-k">for</span> <span class="t-n">seat</span> <span class="t-ow">in</span> <span class="t-nb">range</span><span class="t-p">(</span><span class="t-n">seats</span><span class="t-p">):</span>
+            <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">addLabel</span><span class="t-p">(</span><span class="t-n">text</span> <span class="t-o">=</span> <span class="t-n">seatName</span><span class="t-p">(</span><span class="t-mi">0</span><span class="t-p">,</span> <span class="t-n">seat</span><span class="t-p">),</span> <span class="t-n">row</span> <span class="t-o">=</span> <span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">column</span> <span class="t-o">=</span> <span class="t-mi">0</span><span class="t-p">)</span>
+
+        <span class="t-c1"># TODO (R4): out-of-service seats get a "red" foreground.</span>
+
+        <span class="t-c1"># TODO (R5): the instructor's station goes in the row after the</span>
+        <span class="t-c1"># last row of seats, spanning every column, centered.</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">addLabel</span><span class="t-p">(</span><span class="t-n">text</span> <span class="t-o">=</span> <span class="t-s2">"Instructor station"</span><span class="t-p">,</span> <span class="t-n">row</span> <span class="t-o">=</span> <span class="t-mi">5</span><span class="t-p">,</span> <span class="t-n">column</span> <span class="t-o">=</span> <span class="t-mi">0</span><span class="t-p">)</span>
+
+
+<span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">main</span><span class="t-p">():</span>
+<span class="t-w">    </span><span class="t-sd">"""Instantiates the window and pops it up."""</span>
+    <span class="t-n">SeatMap</span><span class="t-p">(</span><span class="t-n">outOfService</span> <span class="t-o">=</span> <span class="t-p">[</span><span class="t-s2">"B3"</span><span class="t-p">,</span> <span class="t-s2">"D6"</span><span class="t-p">])</span><span class="t-o">.</span><span class="t-n">mainloop</span><span class="t-p">()</span>
+
+
+<span class="t-k">if</span> <span class="t-vm">__name__</span> <span class="t-o">==</span> <span class="t-s2">"__main__"</span><span class="t-p">:</span>
+    <span class="t-n">main</span><span class="t-p">()</span></code></pre><div class="file">breezypythongui.py (read-only for students)</div><pre class="code-block"><code><span class="t-sd">"""breezypythongui.py - a text-mode stand-in for the book's breezypythongui.</span>
+
+<span class="t-sd">A web page can't open a tkinter window, so this file plays the part of</span>
+<span class="t-sd">breezypythongui in the lab. It has the same class and method names as the</span>
+<span class="t-sd">real module (Lambert), so the window class you write here runs unchanged</span>
+<span class="t-sd">in IDLE with the real breezypythongui.py from</span>
+<span class="t-sd">    https://kennethalambert.com/breezypythongui/</span>
+<span class="t-sd">(In IDLE, use the real module: don't copy THIS file next to your program.)</span>
+
+<span class="t-sd">Instead of drawing, the stand-in remembers every widget you add.</span>
+<span class="t-sd">mainloop() prints the window's layout and returns at once.</span>
+
+<span class="t-sd">Extras for the labs (NOT in the real module):</span>
+<span class="t-sd">    window.layout()                 the window's layout as text</span>
+<span class="t-sd">    window.messageBox(...)          prints the message instead of a popup</span>
+<span class="t-sd">    window.prompterBox(...)         reads the answer from Program input</span>
+<span class="t-sd">Real tkinter methods the tests use to play the user:</span>
+<span class="t-sd">    button.invoke()                 clicks a button, check or radio button</span>
+<span class="t-sd">    field.event_generate("&lt;Return&gt;")    presses a key in a widget</span>
+<span class="t-sd">"""</span>
+<span class="t-kn">import</span><span class="t-w"> </span><span class="t-nn">sys</span>
+<span class="t-kn">import</span><span class="t-w"> </span><span class="t-nn">traceback</span>
+
+<span class="t-n">N</span> <span class="t-o">=</span> <span class="t-s2">"n"</span>
+<span class="t-n">S</span> <span class="t-o">=</span> <span class="t-s2">"s"</span>
+<span class="t-n">E</span> <span class="t-o">=</span> <span class="t-s2">"e"</span>
+<span class="t-n">W</span> <span class="t-o">=</span> <span class="t-s2">"w"</span>
+<span class="t-n">NORMAL</span> <span class="t-o">=</span> <span class="t-s2">"normal"</span>
+<span class="t-n">DISABLED</span> <span class="t-o">=</span> <span class="t-s2">"disabled"</span>
+<span class="t-n">ACTIVE</span> <span class="t-o">=</span> <span class="t-s2">"active"</span>
+<span class="t-n">END</span> <span class="t-o">=</span> <span class="t-s2">"end"</span>
+<span class="t-n">VERTICAL</span> <span class="t-o">=</span> <span class="t-s2">"vertical"</span>
+<span class="t-n">HORIZONTAL</span> <span class="t-o">=</span> <span class="t-s2">"horizontal"</span>
+<span class="t-n">NONE</span> <span class="t-o">=</span> <span class="t-s2">"none"</span>
+<span class="t-n">WORD</span> <span class="t-o">=</span> <span class="t-s2">"word"</span>
+<span class="t-n">CHAR</span> <span class="t-o">=</span> <span class="t-s2">"char"</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">TclError</span><span class="t-p">(</span><span class="t-ne">Exception</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""Raised for a bad option value, as tkinter does."""</span>
+
+
+<span class="t-n">_COLOR_NAMES</span> <span class="t-o">=</span> <span class="t-nb">set</span><span class="t-p">(</span><span class="t-s2">"""</span>
+<span class="t-s2">black white red green blue yellow gray grey orange purple pink brown cyan</span>
+<span class="t-s2">magenta navy maroon teal silver gold beige ivory khaki coral salmon tan</span>
+<span class="t-s2">violet indigo turquoise lavender wheat crimson olive skyblue steelblue</span>
+<span class="t-s2">royalblue forestgreen seagreen darkgreen lightgreen lightblue darkblue</span>
+<span class="t-s2">lightgray lightgrey darkgray darkgrey lightyellow orchid plum tomato</span>
+<span class="t-s2">chocolate firebrick aquamarine dodgerblue slategray slategrey whitesmoke</span>
+<span class="t-s2">gainsboro snow linen honeydew azure mintcream aliceblue</span>
+<span class="t-s2">"""</span><span class="t-o">.</span><span class="t-n">split</span><span class="t-p">())</span>
+
+
+<span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_color</span><span class="t-p">(</span><span class="t-n">value</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""Returns value if tkinter accepts it as a color, else raises TclError."""</span>
+    <span class="t-n">text</span> <span class="t-o">=</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">value</span><span class="t-p">)</span>
+    <span class="t-k">if</span> <span class="t-n">text</span><span class="t-o">.</span><span class="t-n">lower</span><span class="t-p">()</span> <span class="t-ow">in</span> <span class="t-n">_COLOR_NAMES</span><span class="t-p">:</span>
+        <span class="t-k">return</span> <span class="t-n">text</span>
+    <span class="t-n">digits</span> <span class="t-o">=</span> <span class="t-n">text</span><span class="t-p">[</span><span class="t-mi">1</span><span class="t-p">:]</span>
+    <span class="t-k">if</span> <span class="t-p">(</span><span class="t-n">text</span><span class="t-o">.</span><span class="t-n">startswith</span><span class="t-p">(</span><span class="t-s2">"#"</span><span class="t-p">)</span> <span class="t-ow">and</span> <span class="t-nb">len</span><span class="t-p">(</span><span class="t-n">digits</span><span class="t-p">)</span> <span class="t-ow">in</span> <span class="t-p">(</span><span class="t-mi">3</span><span class="t-p">,</span> <span class="t-mi">6</span><span class="t-p">,</span> <span class="t-mi">9</span><span class="t-p">,</span> <span class="t-mi">12</span><span class="t-p">)</span>
+            <span class="t-ow">and</span> <span class="t-nb">all</span><span class="t-p">(</span><span class="t-n">c</span> <span class="t-ow">in</span> <span class="t-s2">"0123456789abcdefABCDEF"</span> <span class="t-k">for</span> <span class="t-n">c</span> <span class="t-ow">in</span> <span class="t-n">digits</span><span class="t-p">)):</span>
+        <span class="t-k">return</span> <span class="t-n">text</span>
+    <span class="t-k">raise</span> <span class="t-n">TclError</span><span class="t-p">(</span><span class="t-s1">'unknown color name "'</span> <span class="t-o">+</span> <span class="t-n">text</span> <span class="t-o">+</span> <span class="t-s1">'"'</span><span class="t-p">)</span>
+
+
+<span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_sticky</span><span class="t-p">(</span><span class="t-n">value</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""Returns the sticky value in NSEW order, or raises TclError."""</span>
+    <span class="t-n">text</span> <span class="t-o">=</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">value</span><span class="t-p">)</span><span class="t-o">.</span><span class="t-n">replace</span><span class="t-p">(</span><span class="t-s2">" "</span><span class="t-p">,</span> <span class="t-s2">""</span><span class="t-p">)</span><span class="t-o">.</span><span class="t-n">replace</span><span class="t-p">(</span><span class="t-s2">","</span><span class="t-p">,</span> <span class="t-s2">""</span><span class="t-p">)</span><span class="t-o">.</span><span class="t-n">lower</span><span class="t-p">()</span>
+    <span class="t-k">if</span> <span class="t-nb">any</span><span class="t-p">(</span><span class="t-n">c</span> <span class="t-ow">not</span> <span class="t-ow">in</span> <span class="t-s2">"nsew"</span> <span class="t-k">for</span> <span class="t-n">c</span> <span class="t-ow">in</span> <span class="t-n">text</span><span class="t-p">):</span>
+        <span class="t-k">raise</span> <span class="t-n">TclError</span><span class="t-p">(</span><span class="t-s1">'bad stickyness value "'</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">value</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s1">'": must be '</span>
+                       <span class="t-s1">'a string containing n, e, s, and/or w'</span><span class="t-p">)</span>
+    <span class="t-k">return</span> <span class="t-s2">""</span><span class="t-o">.</span><span class="t-n">join</span><span class="t-p">(</span><span class="t-n">c</span><span class="t-o">.</span><span class="t-n">upper</span><span class="t-p">()</span> <span class="t-k">for</span> <span class="t-n">c</span> <span class="t-ow">in</span> <span class="t-s2">"nsew"</span> <span class="t-k">if</span> <span class="t-n">c</span> <span class="t-ow">in</span> <span class="t-n">text</span><span class="t-p">)</span>
+
+
+<span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_callback</span><span class="t-p">(</span><span class="t-n">function</span><span class="t-p">,</span> <span class="t-o">*</span><span class="t-n">args</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""Runs an event handler the way tkinter does: an exception prints a</span>
+<span class="t-sd">    traceback, and the window stays alive."""</span>
+    <span class="t-k">try</span><span class="t-p">:</span>
+        <span class="t-n">function</span><span class="t-p">(</span><span class="t-o">*</span><span class="t-n">args</span><span class="t-p">)</span>
+    <span class="t-k">except</span> <span class="t-ne">Exception</span><span class="t-p">:</span>
+        <span class="t-n">sys</span><span class="t-o">.</span><span class="t-n">stdout</span><span class="t-o">.</span><span class="t-n">flush</span><span class="t-p">()</span>
+        <span class="t-nb">print</span><span class="t-p">(</span><span class="t-s2">"Exception in Tkinter callback"</span><span class="t-p">,</span> <span class="t-n">file</span><span class="t-o">=</span><span class="t-n">sys</span><span class="t-o">.</span><span class="t-n">stderr</span><span class="t-p">)</span>
+        <span class="t-n">traceback</span><span class="t-o">.</span><span class="t-n">print_exc</span><span class="t-p">()</span>
+        <span class="t-n">sys</span><span class="t-o">.</span><span class="t-n">stderr</span><span class="t-o">.</span><span class="t-n">flush</span><span class="t-p">()</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">_Event</span><span class="t-p">:</span>
+<span class="t-w">    </span><span class="t-sd">"""The event object passed to a handler registered with bind."""</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">widget</span><span class="t-p">,</span> <span class="t-n">sequence</span><span class="t-p">):</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">widget</span> <span class="t-o">=</span> <span class="t-n">widget</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">type</span> <span class="t-o">=</span> <span class="t-n">sequence</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">keysym</span> <span class="t-o">=</span> <span class="t-n">sequence</span><span class="t-o">.</span><span class="t-n">strip</span><span class="t-p">(</span><span class="t-s2">"&lt;&gt;"</span><span class="t-p">)</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">_Widget</span><span class="t-p">:</span>
+<span class="t-w">    </span><span class="t-sd">"""Options, bindings and a grid cell, shared by every widget."""</span>
+
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"Widget"</span>
+    <span class="t-n">_states</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"normal"</span><span class="t-p">,</span> <span class="t-s2">"active"</span><span class="t-p">,</span> <span class="t-s2">"disabled"</span><span class="t-p">)</span>
+    <span class="t-n">_options</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"background"</span><span class="t-p">,</span> <span class="t-s2">"foreground"</span><span class="t-p">,</span> <span class="t-s2">"font"</span><span class="t-p">,</span> <span class="t-s2">"width"</span><span class="t-p">,</span> <span class="t-s2">"state"</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">sticky</span><span class="t-p">,</span>
+                 <span class="t-o">**</span><span class="t-n">options</span><span class="t-p">):</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">master</span> <span class="t-o">=</span> <span class="t-n">master</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_row</span> <span class="t-o">=</span> <span class="t-n">row</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_column</span> <span class="t-o">=</span> <span class="t-n">column</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_rowspan</span> <span class="t-o">=</span> <span class="t-n">rowspan</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_columnspan</span> <span class="t-o">=</span> <span class="t-n">columnspan</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_stickyText</span> <span class="t-o">=</span> <span class="t-s2">""</span> <span class="t-k">if</span> <span class="t-n">sticky</span> <span class="t-ow">is</span> <span class="t-kc">None</span> <span class="t-k">else</span> <span class="t-n">_sticky</span><span class="t-p">(</span><span class="t-n">sticky</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span> <span class="t-o">=</span> <span class="t-p">{</span><span class="t-s2">"background"</span><span class="t-p">:</span> <span class="t-s2">"white"</span><span class="t-p">,</span> <span class="t-s2">"foreground"</span><span class="t-p">:</span> <span class="t-s2">"black"</span><span class="t-p">,</span>
+                      <span class="t-s2">"state"</span><span class="t-p">:</span> <span class="t-s2">"normal"</span><span class="t-p">,</span> <span class="t-s2">"text"</span><span class="t-p">:</span> <span class="t-s2">""</span><span class="t-p">}</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_bindings</span> <span class="t-o">=</span> <span class="t-p">{}</span>
+        <span class="t-k">for</span> <span class="t-p">(</span><span class="t-n">key</span><span class="t-p">,</span> <span class="t-n">value</span><span class="t-p">)</span> <span class="t-ow">in</span> <span class="t-n">options</span><span class="t-o">.</span><span class="t-n">items</span><span class="t-p">():</span>
+            <span class="t-k">if</span> <span class="t-n">value</span> <span class="t-ow">is</span> <span class="t-ow">not</span> <span class="t-kc">None</span><span class="t-p">:</span>
+                <span class="t-bp">self</span><span class="t-p">[</span><span class="t-n">key</span><span class="t-p">]</span> <span class="t-o">=</span> <span class="t-n">value</span>
+
+    <span class="t-nd">@staticmethod</span>
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_alias</span><span class="t-p">(</span><span class="t-n">key</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-p">{</span><span class="t-s2">"bg"</span><span class="t-p">:</span> <span class="t-s2">"background"</span><span class="t-p">,</span> <span class="t-s2">"fg"</span><span class="t-p">:</span> <span class="t-s2">"foreground"</span><span class="t-p">}</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-n">key</span><span class="t-p">,</span> <span class="t-n">key</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__getitem__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">key</span><span class="t-p">):</span>
+        <span class="t-n">key</span> <span class="t-o">=</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_alias</span><span class="t-p">(</span><span class="t-n">key</span><span class="t-p">)</span>
+        <span class="t-k">if</span> <span class="t-n">key</span> <span class="t-ow">not</span> <span class="t-ow">in</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_options</span><span class="t-p">:</span>
+            <span class="t-k">raise</span> <span class="t-n">TclError</span><span class="t-p">(</span><span class="t-s1">'unknown option "-'</span> <span class="t-o">+</span> <span class="t-n">key</span> <span class="t-o">+</span> <span class="t-s1">'"'</span><span class="t-p">)</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-n">key</span><span class="t-p">,</span> <span class="t-s2">""</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__setitem__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">key</span><span class="t-p">,</span> <span class="t-n">value</span><span class="t-p">):</span>
+        <span class="t-n">key</span> <span class="t-o">=</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_alias</span><span class="t-p">(</span><span class="t-n">key</span><span class="t-p">)</span>
+        <span class="t-k">if</span> <span class="t-n">key</span> <span class="t-ow">not</span> <span class="t-ow">in</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_options</span><span class="t-p">:</span>
+            <span class="t-k">raise</span> <span class="t-n">TclError</span><span class="t-p">(</span><span class="t-s1">'unknown option "-'</span> <span class="t-o">+</span> <span class="t-n">key</span> <span class="t-o">+</span> <span class="t-s1">'"'</span><span class="t-p">)</span>
+        <span class="t-k">if</span> <span class="t-n">key</span> <span class="t-ow">in</span> <span class="t-p">(</span><span class="t-s2">"background"</span><span class="t-p">,</span> <span class="t-s2">"foreground"</span><span class="t-p">):</span>
+            <span class="t-n">value</span> <span class="t-o">=</span> <span class="t-n">_color</span><span class="t-p">(</span><span class="t-n">value</span><span class="t-p">)</span>
+        <span class="t-k">if</span> <span class="t-n">key</span> <span class="t-o">==</span> <span class="t-s2">"state"</span> <span class="t-ow">and</span> <span class="t-n">value</span> <span class="t-ow">not</span> <span class="t-ow">in</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_states</span><span class="t-p">:</span>
+            <span class="t-n">names</span> <span class="t-o">=</span> <span class="t-nb">sorted</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_states</span><span class="t-p">)</span>
+            <span class="t-k">raise</span> <span class="t-n">TclError</span><span class="t-p">(</span><span class="t-s1">'bad state "'</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">value</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s1">'": must be '</span> <span class="t-o">+</span>
+                           <span class="t-s2">", "</span><span class="t-o">.</span><span class="t-n">join</span><span class="t-p">(</span><span class="t-n">names</span><span class="t-p">[:</span><span class="t-o">-</span><span class="t-mi">1</span><span class="t-p">])</span> <span class="t-o">+</span> <span class="t-s2">", or "</span> <span class="t-o">+</span> <span class="t-n">names</span><span class="t-p">[</span><span class="t-o">-</span><span class="t-mi">1</span><span class="t-p">])</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-p">[</span><span class="t-n">key</span><span class="t-p">]</span> <span class="t-o">=</span> <span class="t-n">value</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">cget</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">key</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-p">[</span><span class="t-n">key</span><span class="t-p">]</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">configure</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-o">**</span><span class="t-n">options</span><span class="t-p">):</span>
+        <span class="t-k">for</span> <span class="t-p">(</span><span class="t-n">key</span><span class="t-p">,</span> <span class="t-n">value</span><span class="t-p">)</span> <span class="t-ow">in</span> <span class="t-n">options</span><span class="t-o">.</span><span class="t-n">items</span><span class="t-p">():</span>
+            <span class="t-bp">self</span><span class="t-p">[</span><span class="t-n">key</span><span class="t-p">]</span> <span class="t-o">=</span> <span class="t-n">value</span>
+
+    <span class="t-n">config</span> <span class="t-o">=</span> <span class="t-n">configure</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">bind</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">sequence</span><span class="t-p">,</span> <span class="t-n">func</span><span class="t-p">,</span> <span class="t-n">add</span><span class="t-o">=</span><span class="t-kc">None</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Runs func(event) when the event happens in this widget."""</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_bindings</span><span class="t-p">[</span><span class="t-n">sequence</span><span class="t-p">]</span> <span class="t-o">=</span> <span class="t-n">func</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">event_generate</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">sequence</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Plays the event, as if the user caused it in this widget."""</span>
+        <span class="t-k">if</span> <span class="t-n">sequence</span> <span class="t-ow">in</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_bindings</span><span class="t-p">:</span>
+            <span class="t-n">_callback</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_bindings</span><span class="t-p">[</span><span class="t-n">sequence</span><span class="t-p">],</span> <span class="t-n">_Event</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">sequence</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_cells</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-n">rows</span> <span class="t-o">=</span> <span class="t-nb">range</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_row</span><span class="t-p">,</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_row</span> <span class="t-o">+</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_rowspan</span><span class="t-p">)</span>
+        <span class="t-n">columns</span> <span class="t-o">=</span> <span class="t-nb">range</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_column</span><span class="t-p">,</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_column</span> <span class="t-o">+</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_columnspan</span><span class="t-p">)</span>
+        <span class="t-k">return</span> <span class="t-p">[(</span><span class="t-n">r</span><span class="t-p">,</span> <span class="t-n">c</span><span class="t-p">)</span> <span class="t-k">for</span> <span class="t-n">r</span> <span class="t-ow">in</span> <span class="t-n">rows</span> <span class="t-k">for</span> <span class="t-n">c</span> <span class="t-ow">in</span> <span class="t-n">columns</span><span class="t-p">]</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_describe</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-s2">""</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_extra</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-n">parts</span> <span class="t-o">=</span> <span class="t-p">[]</span>
+        <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"state"</span><span class="t-p">,</span> <span class="t-s2">"normal"</span><span class="t-p">)</span> <span class="t-o">!=</span> <span class="t-s2">"normal"</span><span class="t-p">:</span>
+            <span class="t-n">parts</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-p">[</span><span class="t-s2">"state"</span><span class="t-p">])</span>
+        <span class="t-k">if</span> <span class="t-s2">"foreground"</span> <span class="t-ow">in</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_options</span> <span class="t-ow">and</span> \
+                <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"foreground"</span><span class="t-p">)</span> <span class="t-o">!=</span> <span class="t-s2">"black"</span><span class="t-p">:</span>
+            <span class="t-n">parts</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-s2">"foreground "</span> <span class="t-o">+</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-p">[</span><span class="t-s2">"foreground"</span><span class="t-p">])</span>
+        <span class="t-k">if</span> <span class="t-s2">"background"</span> <span class="t-ow">in</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_options</span> <span class="t-ow">and</span> \
+                <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"background"</span><span class="t-p">)</span> <span class="t-o">!=</span> <span class="t-s2">"white"</span><span class="t-p">:</span>
+            <span class="t-n">parts</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-s2">"background "</span> <span class="t-o">+</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-p">[</span><span class="t-s2">"background"</span><span class="t-p">])</span>
+        <span class="t-k">return</span> <span class="t-n">parts</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">Label</span><span class="t-p">(</span><span class="t-n">_Widget</span><span class="t-p">):</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"Label"</span>
+    <span class="t-n">_options</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"text"</span><span class="t-p">,</span> <span class="t-s2">"background"</span><span class="t-p">,</span> <span class="t-s2">"foreground"</span><span class="t-p">,</span> <span class="t-s2">"font"</span><span class="t-p">,</span> <span class="t-s2">"width"</span><span class="t-p">,</span>
+                <span class="t-s2">"image"</span><span class="t-p">,</span> <span class="t-s2">"justify"</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_describe</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-s1">'"'</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"text"</span><span class="t-p">,</span> <span class="t-s2">""</span><span class="t-p">))</span> <span class="t-o">+</span> <span class="t-s1">'"'</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">Button</span><span class="t-p">(</span><span class="t-n">_Widget</span><span class="t-p">):</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"Button"</span>
+    <span class="t-n">_options</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"text"</span><span class="t-p">,</span> <span class="t-s2">"state"</span><span class="t-p">,</span> <span class="t-s2">"command"</span><span class="t-p">,</span> <span class="t-s2">"background"</span><span class="t-p">,</span> <span class="t-s2">"foreground"</span><span class="t-p">,</span>
+                <span class="t-s2">"font"</span><span class="t-p">,</span> <span class="t-s2">"width"</span><span class="t-p">,</span> <span class="t-s2">"image"</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">invoke</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Clicks the button. A disabled button ignores the click."""</span>
+        <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"state"</span><span class="t-p">)</span> <span class="t-o">==</span> <span class="t-s2">"disabled"</span><span class="t-p">:</span>
+            <span class="t-k">return</span>
+        <span class="t-n">command</span> <span class="t-o">=</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"command"</span><span class="t-p">)</span>
+        <span class="t-k">if</span> <span class="t-n">command</span><span class="t-p">:</span>
+            <span class="t-n">_callback</span><span class="t-p">(</span><span class="t-n">command</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_describe</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-s2">"["</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"text"</span><span class="t-p">,</span> <span class="t-s2">""</span><span class="t-p">))</span> <span class="t-o">+</span> <span class="t-s2">"]"</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">TextField</span><span class="t-p">(</span><span class="t-n">_Widget</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""A box for one line of text (tkinter.Entry)."""</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"TextField"</span>
+    <span class="t-n">_states</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"normal"</span><span class="t-p">,</span> <span class="t-s2">"disabled"</span><span class="t-p">,</span> <span class="t-s2">"readonly"</span><span class="t-p">)</span>
+    <span class="t-n">_options</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"state"</span><span class="t-p">,</span> <span class="t-s2">"width"</span><span class="t-p">,</span> <span class="t-s2">"background"</span><span class="t-p">,</span> <span class="t-s2">"foreground"</span><span class="t-p">,</span> <span class="t-s2">"font"</span><span class="t-p">,</span>
+                <span class="t-s2">"justify"</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                 <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-p">):</span>
+        <span class="t-n">_Widget</span><span class="t-o">.</span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                         <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-o">=</span><span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-o">=</span><span class="t-n">state</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span> <span class="t-o">=</span> <span class="t-s2">""</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">setText</span><span class="t-p">(</span><span class="t-n">text</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">getText</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Returns the string in the field."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">setText</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Shows text in the field (works on a readonly field too)."""</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span> <span class="t-o">=</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">text</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_describe</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-s1">'"'</span> <span class="t-o">+</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span> <span class="t-o">+</span> <span class="t-s1">'"'</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">IntegerField</span><span class="t-p">(</span><span class="t-n">TextField</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""A box for an integer."""</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"IntegerField"</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">value</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                 <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-p">):</span>
+        <span class="t-n">TextField</span><span class="t-o">.</span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-s2">""</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span>
+                           <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">setNumber</span><span class="t-p">(</span><span class="t-n">value</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">getNumber</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Returns the integer in the field; ValueError if it isn't one."""</span>
+        <span class="t-k">return</span> <span class="t-nb">int</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">getText</span><span class="t-p">())</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">setNumber</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">number</span><span class="t-p">):</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">setText</span><span class="t-p">(</span><span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">number</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_describe</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">FloatField</span><span class="t-p">(</span><span class="t-n">TextField</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""A box for a floating-point number."""</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"FloatField"</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">value</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                 <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">precision</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-p">):</span>
+        <span class="t-n">TextField</span><span class="t-o">.</span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-s2">""</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span>
+                           <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">setPrecision</span><span class="t-p">(</span><span class="t-n">precision</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">setNumber</span><span class="t-p">(</span><span class="t-n">value</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">setPrecision</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">precision</span><span class="t-p">):</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_precision</span> <span class="t-o">=</span> <span class="t-n">precision</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">getPrecision</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_precision</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">getNumber</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Returns the number in the field; ValueError if it isn't one."""</span>
+        <span class="t-k">return</span> <span class="t-nb">float</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">getText</span><span class="t-p">())</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">setNumber</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">number</span><span class="t-p">):</span>
+        <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_precision</span> <span class="t-ow">is</span> <span class="t-kc">None</span><span class="t-p">:</span>
+            <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">setText</span><span class="t-p">(</span><span class="t-nb">str</span><span class="t-p">(</span><span class="t-nb">float</span><span class="t-p">(</span><span class="t-n">number</span><span class="t-p">)))</span>
+        <span class="t-k">else</span><span class="t-p">:</span>
+            <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">setText</span><span class="t-p">((</span><span class="t-s2">"%0."</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_precision</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s2">"f"</span><span class="t-p">)</span> <span class="t-o">%</span> <span class="t-n">number</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_describe</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">TextArea</span><span class="t-p">(</span><span class="t-n">_Widget</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""A box for many lines of text (tkinter.Text).</span>
+<span class="t-sd">    While its state is "disabled", setText and appendText do nothing."""</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"TextArea"</span>
+    <span class="t-n">_states</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"normal"</span><span class="t-p">,</span> <span class="t-s2">"disabled"</span><span class="t-p">)</span>
+    <span class="t-n">_options</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"state"</span><span class="t-p">,</span> <span class="t-s2">"width"</span><span class="t-p">,</span> <span class="t-s2">"height"</span><span class="t-p">,</span> <span class="t-s2">"wrap"</span><span class="t-p">,</span> <span class="t-s2">"background"</span><span class="t-p">,</span>
+                <span class="t-s2">"foreground"</span><span class="t-p">,</span> <span class="t-s2">"font"</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                 <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">height</span><span class="t-p">,</span> <span class="t-n">wrap</span><span class="t-p">):</span>
+        <span class="t-n">_Widget</span><span class="t-o">.</span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                         <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-o">=</span><span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">height</span><span class="t-o">=</span><span class="t-n">height</span><span class="t-p">,</span> <span class="t-n">wrap</span><span class="t-o">=</span><span class="t-n">wrap</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span> <span class="t-o">=</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">text</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">getText</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">setText</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">):</span>
+        <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"state"</span><span class="t-p">)</span> <span class="t-o">!=</span> <span class="t-s2">"disabled"</span><span class="t-p">:</span>
+            <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span> <span class="t-o">=</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">text</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">appendText</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">):</span>
+        <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"state"</span><span class="t-p">)</span> <span class="t-o">!=</span> <span class="t-s2">"disabled"</span><span class="t-p">:</span>
+            <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span> <span class="t-o">+=</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">text</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_describe</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-n">count</span> <span class="t-o">=</span> <span class="t-nb">len</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_body</span><span class="t-p">())</span>
+        <span class="t-k">return</span> <span class="t-s2">"("</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">count</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-p">(</span><span class="t-s2">" line)"</span> <span class="t-k">if</span> <span class="t-n">count</span> <span class="t-o">==</span> <span class="t-mi">1</span> <span class="t-k">else</span> <span class="t-s2">" lines)"</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_body</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span><span class="t-o">.</span><span class="t-n">rstrip</span><span class="t-p">(</span><span class="t-s2">"</span><span class="t-se">\n</span><span class="t-s2">"</span><span class="t-p">)</span><span class="t-o">.</span><span class="t-n">split</span><span class="t-p">(</span><span class="t-s2">"</span><span class="t-se">\n</span><span class="t-s2">"</span><span class="t-p">)</span> <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_value</span> <span class="t-k">else</span> <span class="t-p">[]</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">EasyCheckbutton</span><span class="t-p">(</span><span class="t-n">_Widget</span><span class="t-p">):</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"Checkbutton"</span>
+    <span class="t-n">_options</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"text"</span><span class="t-p">,</span> <span class="t-s2">"state"</span><span class="t-p">,</span> <span class="t-s2">"command"</span><span class="t-p">,</span> <span class="t-s2">"background"</span><span class="t-p">,</span> <span class="t-s2">"foreground"</span><span class="t-p">,</span>
+                <span class="t-s2">"font"</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                 <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">command</span><span class="t-p">):</span>
+        <span class="t-n">_Widget</span><span class="t-o">.</span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                         <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-o">=</span><span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">command</span><span class="t-o">=</span><span class="t-n">command</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_checked</span> <span class="t-o">=</span> <span class="t-kc">False</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">isChecked</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Returns True if the box is checked."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_checked</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">select</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_checked</span> <span class="t-o">=</span> <span class="t-kc">True</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">deselect</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_checked</span> <span class="t-o">=</span> <span class="t-kc">False</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">invoke</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Clicks the check button: toggles it, then runs its command."""</span>
+        <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"state"</span><span class="t-p">)</span> <span class="t-o">==</span> <span class="t-s2">"disabled"</span><span class="t-p">:</span>
+            <span class="t-k">return</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_checked</span> <span class="t-o">=</span> <span class="t-ow">not</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_checked</span>
+        <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"command"</span><span class="t-p">):</span>
+            <span class="t-n">_callback</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-p">[</span><span class="t-s2">"command"</span><span class="t-p">])</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_describe</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-p">(</span><span class="t-s2">"[x] "</span> <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_checked</span> <span class="t-k">else</span> <span class="t-s2">"[ ] "</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-p">[</span><span class="t-s2">"text"</span><span class="t-p">]</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">Radiobutton</span><span class="t-p">(</span><span class="t-n">_Widget</span><span class="t-p">):</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"Radiobutton"</span>
+    <span class="t-n">_options</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"text"</span><span class="t-p">,</span> <span class="t-s2">"state"</span><span class="t-p">,</span> <span class="t-s2">"command"</span><span class="t-p">,</span> <span class="t-s2">"background"</span><span class="t-p">,</span> <span class="t-s2">"foreground"</span><span class="t-p">,</span>
+                <span class="t-s2">"font"</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">group</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">command</span><span class="t-p">):</span>
+        <span class="t-n">_Widget</span><span class="t-o">.</span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">group</span><span class="t-p">,</span> <span class="t-mi">0</span><span class="t-p">,</span> <span class="t-mi">0</span><span class="t-p">,</span> <span class="t-mi">1</span><span class="t-p">,</span> <span class="t-mi">1</span><span class="t-p">,</span> <span class="t-kc">None</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-o">=</span><span class="t-n">text</span><span class="t-p">,</span>
+                         <span class="t-n">command</span><span class="t-o">=</span><span class="t-n">command</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_group</span> <span class="t-o">=</span> <span class="t-n">group</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">select</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_group</span><span class="t-o">.</span><span class="t-n">_selected</span> <span class="t-o">=</span> <span class="t-bp">self</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">invoke</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Clicks the radio button: selects it, then runs its command."""</span>
+        <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"state"</span><span class="t-p">)</span> <span class="t-o">==</span> <span class="t-s2">"disabled"</span><span class="t-p">:</span>
+            <span class="t-k">return</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">select</span><span class="t-p">()</span>
+        <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-s2">"command"</span><span class="t-p">):</span>
+            <span class="t-n">_callback</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-p">[</span><span class="t-s2">"command"</span><span class="t-p">])</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">EasyRadiobuttonGroup</span><span class="t-p">(</span><span class="t-n">_Widget</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""A group of radio buttons; selecting one deselects the others."""</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"RadiobuttonGroup"</span>
+    <span class="t-n">_options</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"background"</span><span class="t-p">,)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">orient</span><span class="t-p">):</span>
+        <span class="t-n">_Widget</span><span class="t-o">.</span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                         <span class="t-s2">"NSEW"</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_orient</span> <span class="t-o">=</span> <span class="t-n">orient</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_buttons</span> <span class="t-o">=</span> <span class="t-p">[]</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_selected</span> <span class="t-o">=</span> <span class="t-kc">None</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addRadiobutton</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">command</span><span class="t-o">=</span><span class="t-k">lambda</span><span class="t-p">:</span> <span class="t-mi">0</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns a radio button in this group."""</span>
+        <span class="t-n">button</span> <span class="t-o">=</span> <span class="t-n">Radiobutton</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">command</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_buttons</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-n">button</span><span class="t-p">)</span>
+        <span class="t-k">return</span> <span class="t-n">button</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">getSelectedButton</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Returns the selected radio button."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_selected</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">setSelectedButton</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">button</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Selects button."""</span>
+        <span class="t-n">button</span><span class="t-o">.</span><span class="t-n">select</span><span class="t-p">()</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_describe</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-s2">"  "</span><span class="t-o">.</span><span class="t-n">join</span><span class="t-p">((</span><span class="t-s2">"(o) "</span> <span class="t-k">if</span> <span class="t-n">b</span> <span class="t-ow">is</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_selected</span> <span class="t-k">else</span> <span class="t-s2">"( ) "</span><span class="t-p">)</span> <span class="t-o">+</span>
+                         <span class="t-n">b</span><span class="t-p">[</span><span class="t-s2">"text"</span><span class="t-p">]</span> <span class="t-k">for</span> <span class="t-n">b</span> <span class="t-ow">in</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_buttons</span><span class="t-p">)</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">EasyCanvas</span><span class="t-p">(</span><span class="t-n">_Widget</span><span class="t-p">):</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"Canvas"</span>
+    <span class="t-n">_options</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"background"</span><span class="t-p">,</span> <span class="t-s2">"width"</span><span class="t-p">,</span> <span class="t-s2">"height"</span><span class="t-p">)</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">_Container</span><span class="t-p">:</span>
+<span class="t-w">    </span><span class="t-sd">"""The add methods shared by EasyFrame and EasyPanel."""</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_place</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">widget</span><span class="t-p">):</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">tk</span><span class="t-o">.</span><span class="t-n">children</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-n">widget</span><span class="t-p">)</span>
+        <span class="t-k">return</span> <span class="t-n">widget</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addLabel</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span>
+                 <span class="t-n">sticky</span><span class="t-o">=</span><span class="t-n">N</span> <span class="t-o">+</span> <span class="t-n">W</span><span class="t-p">,</span> <span class="t-n">font</span><span class="t-o">=</span><span class="t-kc">None</span><span class="t-p">,</span> <span class="t-n">background</span><span class="t-o">=</span><span class="t-s2">"white"</span><span class="t-p">,</span>
+                 <span class="t-n">foreground</span><span class="t-o">=</span><span class="t-s2">"black"</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns a label."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_place</span><span class="t-p">(</span><span class="t-n">Label</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                                 <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-o">=</span><span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">font</span><span class="t-o">=</span><span class="t-n">font</span><span class="t-p">,</span>
+                                 <span class="t-n">background</span><span class="t-o">=</span><span class="t-n">background</span><span class="t-p">,</span>
+                                 <span class="t-n">foreground</span><span class="t-o">=</span><span class="t-n">foreground</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addButton</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span>
+                  <span class="t-n">command</span><span class="t-o">=</span><span class="t-k">lambda</span><span class="t-p">:</span> <span class="t-kc">None</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-o">=</span><span class="t-n">NORMAL</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns a command button (centered in its cell)."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_place</span><span class="t-p">(</span><span class="t-n">Button</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                                  <span class="t-kc">None</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-o">=</span><span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">command</span><span class="t-o">=</span><span class="t-n">command</span><span class="t-p">,</span>
+                                  <span class="t-n">state</span><span class="t-o">=</span><span class="t-n">state</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addTextField</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-o">=</span><span class="t-mi">20</span><span class="t-p">,</span> <span class="t-n">sticky</span><span class="t-o">=</span><span class="t-n">N</span> <span class="t-o">+</span> <span class="t-n">E</span><span class="t-p">,</span>
+                     <span class="t-n">columnspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-o">=</span><span class="t-n">NORMAL</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns a field for one line of text."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_place</span><span class="t-p">(</span><span class="t-n">TextField</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span>
+                                     <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addIntegerField</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">value</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-o">=</span><span class="t-mi">10</span><span class="t-p">,</span> <span class="t-n">sticky</span><span class="t-o">=</span><span class="t-n">N</span> <span class="t-o">+</span> <span class="t-n">E</span><span class="t-p">,</span>
+                        <span class="t-n">columnspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-o">=</span><span class="t-n">NORMAL</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns a field for an integer."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_place</span><span class="t-p">(</span><span class="t-n">IntegerField</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">value</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span>
+                                        <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addFloatField</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">value</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-o">=</span><span class="t-mi">20</span><span class="t-p">,</span> <span class="t-n">precision</span><span class="t-o">=</span><span class="t-kc">None</span><span class="t-p">,</span>
+                      <span class="t-n">sticky</span><span class="t-o">=</span><span class="t-n">N</span> <span class="t-o">+</span> <span class="t-n">E</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">state</span><span class="t-o">=</span><span class="t-n">NORMAL</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns a field for a float."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_place</span><span class="t-p">(</span><span class="t-n">FloatField</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">value</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span>
+                                      <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">sticky</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">precision</span><span class="t-p">,</span>
+                                      <span class="t-n">state</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addTextArea</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span>
+                    <span class="t-n">width</span><span class="t-o">=</span><span class="t-mi">80</span><span class="t-p">,</span> <span class="t-n">height</span><span class="t-o">=</span><span class="t-mi">5</span><span class="t-p">,</span> <span class="t-n">wrap</span><span class="t-o">=</span><span class="t-n">NONE</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns a multiline text area."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_place</span><span class="t-p">(</span><span class="t-n">TextArea</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span>
+                                    <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">N</span> <span class="t-o">+</span> <span class="t-n">S</span> <span class="t-o">+</span> <span class="t-n">E</span> <span class="t-o">+</span> <span class="t-n">W</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span>
+                                    <span class="t-n">height</span><span class="t-p">,</span> <span class="t-n">wrap</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addCheckbutton</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span>
+                       <span class="t-n">sticky</span><span class="t-o">=</span><span class="t-n">N</span> <span class="t-o">+</span> <span class="t-n">S</span> <span class="t-o">+</span> <span class="t-n">E</span> <span class="t-o">+</span> <span class="t-n">W</span><span class="t-p">,</span> <span class="t-n">command</span><span class="t-o">=</span><span class="t-k">lambda</span><span class="t-p">:</span> <span class="t-mi">0</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns a check button."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_place</span><span class="t-p">(</span><span class="t-n">EasyCheckbutton</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">text</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span>
+                                           <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">sticky</span><span class="t-p">,</span>
+                                           <span class="t-n">command</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addRadiobuttonGroup</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span>
+                            <span class="t-n">orient</span><span class="t-o">=</span><span class="t-n">VERTICAL</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns an empty radio button group."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_place</span><span class="t-p">(</span><span class="t-n">EasyRadiobuttonGroup</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span>
+                                                <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">orient</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addCanvas</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-o">=</span><span class="t-mi">200</span><span class="t-p">,</span>
+                  <span class="t-n">height</span><span class="t-o">=</span><span class="t-mi">100</span><span class="t-p">,</span> <span class="t-n">background</span><span class="t-o">=</span><span class="t-s2">"white"</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns a canvas."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_place</span><span class="t-p">(</span><span class="t-n">EasyCanvas</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span>
+                                      <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">N</span> <span class="t-o">+</span> <span class="t-n">S</span> <span class="t-o">+</span> <span class="t-n">E</span> <span class="t-o">+</span> <span class="t-n">W</span><span class="t-p">,</span>
+                                      <span class="t-n">width</span><span class="t-o">=</span><span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">height</span><span class="t-o">=</span><span class="t-n">height</span><span class="t-p">,</span>
+                                      <span class="t-n">background</span><span class="t-o">=</span><span class="t-n">background</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">addPanel</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-o">=</span><span class="t-mi">1</span><span class="t-p">,</span>
+                 <span class="t-n">background</span><span class="t-o">=</span><span class="t-s2">"white"</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Adds and returns a panel with its own grid."""</span>
+        <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_place</span><span class="t-p">(</span><span class="t-n">EasyPanel</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span>
+                                     <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">background</span><span class="t-p">))</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_lines</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">indent</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""The layout of this container's widgets, one per line."""</span>
+        <span class="t-n">widgets</span> <span class="t-o">=</span> <span class="t-nb">sorted</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">tk</span><span class="t-o">.</span><span class="t-n">children</span><span class="t-p">,</span>
+                         <span class="t-n">key</span><span class="t-o">=</span><span class="t-k">lambda</span> <span class="t-n">w</span><span class="t-p">:</span> <span class="t-p">(</span><span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_row</span><span class="t-p">,</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_column</span><span class="t-p">))</span>
+        <span class="t-n">used</span> <span class="t-o">=</span> <span class="t-p">{}</span>
+        <span class="t-k">for</span> <span class="t-n">w</span> <span class="t-ow">in</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">tk</span><span class="t-o">.</span><span class="t-n">children</span><span class="t-p">:</span>
+            <span class="t-k">for</span> <span class="t-n">cell</span> <span class="t-ow">in</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_cells</span><span class="t-p">():</span>
+                <span class="t-n">used</span><span class="t-p">[</span><span class="t-n">cell</span><span class="t-p">]</span> <span class="t-o">=</span> <span class="t-n">used</span><span class="t-o">.</span><span class="t-n">get</span><span class="t-p">(</span><span class="t-n">cell</span><span class="t-p">,</span> <span class="t-mi">0</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-mi">1</span>
+        <span class="t-n">lines</span> <span class="t-o">=</span> <span class="t-p">[]</span>
+        <span class="t-k">for</span> <span class="t-n">w</span> <span class="t-ow">in</span> <span class="t-n">widgets</span><span class="t-p">:</span>
+            <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">span</span><span class="t-p">(</span><span class="t-n">start</span><span class="t-p">,</span> <span class="t-n">size</span><span class="t-p">,</span> <span class="t-n">name</span><span class="t-p">):</span>
+                <span class="t-k">if</span> <span class="t-n">size</span> <span class="t-o">==</span> <span class="t-mi">1</span><span class="t-p">:</span>
+                    <span class="t-k">return</span> <span class="t-n">name</span> <span class="t-o">+</span> <span class="t-s2">" "</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">start</span><span class="t-p">)</span>
+                <span class="t-k">return</span> <span class="t-n">name</span> <span class="t-o">+</span> <span class="t-s2">"s "</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">start</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s2">"-"</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">start</span> <span class="t-o">+</span> <span class="t-n">size</span> <span class="t-o">-</span> <span class="t-mi">1</span><span class="t-p">)</span>
+            <span class="t-n">where</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-n">span</span><span class="t-p">(</span><span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_row</span><span class="t-p">,</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_rowspan</span><span class="t-p">,</span> <span class="t-s2">"row"</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s2">"  "</span> <span class="t-o">+</span>
+                     <span class="t-n">span</span><span class="t-p">(</span><span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_column</span><span class="t-p">,</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_columnspan</span><span class="t-p">,</span> <span class="t-s2">"col"</span><span class="t-p">))</span>
+            <span class="t-k">if</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_kind</span> <span class="t-o">==</span> <span class="t-s2">"Panel"</span><span class="t-p">:</span>
+                <span class="t-n">kind</span> <span class="t-o">=</span> <span class="t-s2">"Panel"</span>
+                <span class="t-n">text</span> <span class="t-o">=</span> <span class="t-s2">""</span>
+            <span class="t-k">else</span><span class="t-p">:</span>
+                <span class="t-n">kind</span> <span class="t-o">=</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_kind</span>
+                <span class="t-n">text</span> <span class="t-o">=</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_describe</span><span class="t-p">()</span>
+            <span class="t-n">parts</span> <span class="t-o">=</span> <span class="t-p">[</span><span class="t-n">where</span><span class="t-o">.</span><span class="t-n">ljust</span><span class="t-p">(</span><span class="t-mi">20</span><span class="t-p">),</span> <span class="t-n">kind</span><span class="t-o">.</span><span class="t-n">ljust</span><span class="t-p">(</span><span class="t-mi">18</span><span class="t-p">),</span> <span class="t-n">text</span><span class="t-p">]</span>
+            <span class="t-n">extra</span> <span class="t-o">=</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_extra</span><span class="t-p">()</span>
+            <span class="t-k">if</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_kind</span> <span class="t-ow">not</span> <span class="t-ow">in</span> <span class="t-p">(</span><span class="t-s2">"Panel"</span><span class="t-p">,</span> <span class="t-s2">"RadiobuttonGroup"</span><span class="t-p">):</span>
+                <span class="t-n">extra</span><span class="t-o">.</span><span class="t-n">insert</span><span class="t-p">(</span><span class="t-mi">0</span><span class="t-p">,</span> <span class="t-s2">"sticky "</span> <span class="t-o">+</span> <span class="t-p">(</span><span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_stickyText</span> <span class="t-ow">or</span> <span class="t-s2">"center"</span><span class="t-p">))</span>
+            <span class="t-k">if</span> <span class="t-nb">any</span><span class="t-p">(</span><span class="t-n">used</span><span class="t-p">[</span><span class="t-n">c</span><span class="t-p">]</span> <span class="t-o">&gt;</span> <span class="t-mi">1</span> <span class="t-k">for</span> <span class="t-n">c</span> <span class="t-ow">in</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_cells</span><span class="t-p">()):</span>
+                <span class="t-n">extra</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-s2">"OVERLAPS another widget"</span><span class="t-p">)</span>
+            <span class="t-n">line</span> <span class="t-o">=</span> <span class="t-n">indent</span> <span class="t-o">+</span> <span class="t-n">parts</span><span class="t-p">[</span><span class="t-mi">0</span><span class="t-p">]</span> <span class="t-o">+</span> <span class="t-n">parts</span><span class="t-p">[</span><span class="t-mi">1</span><span class="t-p">]</span> <span class="t-o">+</span> <span class="t-n">parts</span><span class="t-p">[</span><span class="t-mi">2</span><span class="t-p">]</span>
+            <span class="t-k">if</span> <span class="t-n">extra</span><span class="t-p">:</span>
+                <span class="t-n">line</span> <span class="t-o">+=</span> <span class="t-s2">"   ("</span> <span class="t-o">+</span> <span class="t-s2">", "</span><span class="t-o">.</span><span class="t-n">join</span><span class="t-p">(</span><span class="t-n">extra</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s2">")"</span>
+            <span class="t-n">lines</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-n">line</span><span class="t-o">.</span><span class="t-n">rstrip</span><span class="t-p">())</span>
+            <span class="t-k">if</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_kind</span> <span class="t-o">==</span> <span class="t-s2">"TextArea"</span><span class="t-p">:</span>
+                <span class="t-k">for</span> <span class="t-n">textLine</span> <span class="t-ow">in</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_body</span><span class="t-p">():</span>
+                    <span class="t-n">lines</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-n">indent</span> <span class="t-o">+</span> <span class="t-s2">" "</span> <span class="t-o">*</span> <span class="t-mi">20</span> <span class="t-o">+</span> <span class="t-s2">"| "</span> <span class="t-o">+</span> <span class="t-n">textLine</span><span class="t-p">)</span>
+            <span class="t-k">if</span> <span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_kind</span> <span class="t-o">==</span> <span class="t-s2">"Panel"</span><span class="t-p">:</span>
+                <span class="t-n">lines</span><span class="t-o">.</span><span class="t-n">extend</span><span class="t-p">(</span><span class="t-n">w</span><span class="t-o">.</span><span class="t-n">_lines</span><span class="t-p">(</span><span class="t-n">indent</span> <span class="t-o">+</span> <span class="t-s2">"    "</span><span class="t-p">))</span>
+        <span class="t-k">return</span> <span class="t-n">lines</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">_State</span><span class="t-p">:</span>
+<span class="t-w">    </span><span class="t-sd">"""What the stand-in remembers about a window or panel."""</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">children</span> <span class="t-o">=</span> <span class="t-p">[]</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">EasyPanel</span><span class="t-p">(</span><span class="t-n">_Widget</span><span class="t-p">,</span> <span class="t-n">_Container</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""A rectangle in a window's grid, with its own independent grid."""</span>
+    <span class="t-n">_kind</span> <span class="t-o">=</span> <span class="t-s2">"Panel"</span>
+    <span class="t-n">_options</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-s2">"background"</span><span class="t-p">,)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span> <span class="t-n">background</span><span class="t-p">):</span>
+        <span class="t-n">_Widget</span><span class="t-o">.</span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">master</span><span class="t-p">,</span> <span class="t-n">row</span><span class="t-p">,</span> <span class="t-n">column</span><span class="t-p">,</span> <span class="t-n">rowspan</span><span class="t-p">,</span> <span class="t-n">columnspan</span><span class="t-p">,</span>
+                         <span class="t-s2">"NSEW"</span><span class="t-p">,</span> <span class="t-n">background</span><span class="t-o">=</span><span class="t-n">background</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">tk</span> <span class="t-o">=</span> <span class="t-n">_State</span><span class="t-p">()</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">_extra</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+        <span class="t-k">return</span> <span class="t-p">[]</span> <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-p">[</span><span class="t-s2">"background"</span><span class="t-p">]</span> <span class="t-o">==</span> <span class="t-s2">"white"</span> <span class="t-k">else</span> \
+            <span class="t-p">[</span><span class="t-s2">"background "</span> <span class="t-o">+</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_opts</span><span class="t-p">[</span><span class="t-s2">"background"</span><span class="t-p">]]</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">EasyFrame</span><span class="t-p">(</span><span class="t-n">_Container</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""The main window. Your window class extends it."""</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">title</span><span class="t-o">=</span><span class="t-s2">""</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-o">=</span><span class="t-kc">None</span><span class="t-p">,</span> <span class="t-n">height</span><span class="t-o">=</span><span class="t-kc">None</span><span class="t-p">,</span>
+                 <span class="t-n">background</span><span class="t-o">=</span><span class="t-s2">"white"</span><span class="t-p">,</span> <span class="t-n">resizable</span><span class="t-o">=</span><span class="t-kc">True</span><span class="t-p">):</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">tk</span> <span class="t-o">=</span> <span class="t-n">_State</span><span class="t-p">()</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_title</span> <span class="t-o">=</span> <span class="t-n">title</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_size</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">height</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_resizable</span> <span class="t-o">=</span> <span class="t-n">resizable</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_background</span> <span class="t-o">=</span> <span class="t-n">_color</span><span class="t-p">(</span><span class="t-n">background</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__getitem__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">key</span><span class="t-p">):</span>
+        <span class="t-n">key</span> <span class="t-o">=</span> <span class="t-n">_Widget</span><span class="t-o">.</span><span class="t-n">_alias</span><span class="t-p">(</span><span class="t-n">key</span><span class="t-p">)</span>
+        <span class="t-k">if</span> <span class="t-n">key</span> <span class="t-o">==</span> <span class="t-s2">"background"</span><span class="t-p">:</span>
+            <span class="t-k">return</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_background</span>
+        <span class="t-k">raise</span> <span class="t-n">TclError</span><span class="t-p">(</span><span class="t-s1">'unknown option "-'</span> <span class="t-o">+</span> <span class="t-n">key</span> <span class="t-o">+</span> <span class="t-s1">'"'</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__setitem__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">key</span><span class="t-p">,</span> <span class="t-n">value</span><span class="t-p">):</span>
+        <span class="t-n">key</span> <span class="t-o">=</span> <span class="t-n">_Widget</span><span class="t-o">.</span><span class="t-n">_alias</span><span class="t-p">(</span><span class="t-n">key</span><span class="t-p">)</span>
+        <span class="t-k">if</span> <span class="t-n">key</span> <span class="t-o">!=</span> <span class="t-s2">"background"</span><span class="t-p">:</span>
+            <span class="t-k">raise</span> <span class="t-n">TclError</span><span class="t-p">(</span><span class="t-s1">'unknown option "-'</span> <span class="t-o">+</span> <span class="t-n">key</span> <span class="t-o">+</span> <span class="t-s1">'"'</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_background</span> <span class="t-o">=</span> <span class="t-n">_color</span><span class="t-p">(</span><span class="t-n">value</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">setBackground</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">color</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Sets the window's background color."""</span>
+        <span class="t-bp">self</span><span class="t-p">[</span><span class="t-s2">"background"</span><span class="t-p">]</span> <span class="t-o">=</span> <span class="t-n">color</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">setResizable</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">aBoolean</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Makes the window resizable (True) or not (False)."""</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_resizable</span> <span class="t-o">=</span> <span class="t-n">aBoolean</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">setSize</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">height</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Sets the window's width and height in pixels."""</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_size</span> <span class="t-o">=</span> <span class="t-p">(</span><span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">height</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">setTitle</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">title</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Sets the window's title."""</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_title</span> <span class="t-o">=</span> <span class="t-n">title</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">messageBox</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">title</span><span class="t-o">=</span><span class="t-s2">""</span><span class="t-p">,</span> <span class="t-n">message</span><span class="t-o">=</span><span class="t-s2">""</span><span class="t-p">,</span> <span class="t-n">width</span><span class="t-o">=</span><span class="t-mi">25</span><span class="t-p">,</span> <span class="t-n">height</span><span class="t-o">=</span><span class="t-mi">5</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Pops up a message box (here: prints it)."""</span>
+        <span class="t-nb">print</span><span class="t-p">(</span><span class="t-s1">'Message box "'</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">title</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s1">'":'</span><span class="t-p">)</span>
+        <span class="t-k">for</span> <span class="t-n">line</span> <span class="t-ow">in</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">message</span><span class="t-p">)</span><span class="t-o">.</span><span class="t-n">split</span><span class="t-p">(</span><span class="t-s2">"</span><span class="t-se">\n</span><span class="t-s2">"</span><span class="t-p">):</span>
+            <span class="t-k">if</span> <span class="t-n">line</span><span class="t-o">.</span><span class="t-n">strip</span><span class="t-p">():</span>
+                <span class="t-nb">print</span><span class="t-p">(</span><span class="t-s2">"  "</span> <span class="t-o">+</span> <span class="t-n">line</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">prompterBox</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">title</span><span class="t-o">=</span><span class="t-s2">""</span><span class="t-p">,</span> <span class="t-n">promptString</span><span class="t-o">=</span><span class="t-s2">""</span><span class="t-p">,</span> <span class="t-n">inputText</span><span class="t-o">=</span><span class="t-s2">""</span><span class="t-p">,</span>
+                    <span class="t-n">fieldWidth</span><span class="t-o">=</span><span class="t-mi">20</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Pops up a prompter box and returns the text the user entered</span>
+<span class="t-sd">        (here: reads one line of Program input)."""</span>
+        <span class="t-nb">print</span><span class="t-p">(</span><span class="t-s1">'Prompter box "'</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">title</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s1">'": '</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">promptString</span><span class="t-p">))</span>
+        <span class="t-k">try</span><span class="t-p">:</span>
+            <span class="t-n">text</span> <span class="t-o">=</span> <span class="t-nb">input</span><span class="t-p">()</span>
+        <span class="t-k">except</span> <span class="t-ne">EOFError</span><span class="t-p">:</span>
+            <span class="t-n">text</span> <span class="t-o">=</span> <span class="t-n">inputText</span>
+        <span class="t-nb">print</span><span class="t-p">(</span><span class="t-s2">"  user enters: "</span> <span class="t-o">+</span> <span class="t-p">(</span><span class="t-n">text</span> <span class="t-k">if</span> <span class="t-n">text</span> <span class="t-k">else</span> <span class="t-s2">"(nothing)"</span><span class="t-p">))</span>
+        <span class="t-k">return</span> <span class="t-n">text</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">layout</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Returns the window's layout as text (a lab extra)."""</span>
+        <span class="t-p">(</span><span class="t-n">width</span><span class="t-p">,</span> <span class="t-n">height</span><span class="t-p">)</span> <span class="t-o">=</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_size</span>
+        <span class="t-n">about</span> <span class="t-o">=</span> <span class="t-p">[]</span>
+        <span class="t-k">if</span> <span class="t-n">width</span> <span class="t-ow">is</span> <span class="t-ow">not</span> <span class="t-kc">None</span> <span class="t-ow">or</span> <span class="t-n">height</span> <span class="t-ow">is</span> <span class="t-ow">not</span> <span class="t-kc">None</span><span class="t-p">:</span>
+            <span class="t-n">about</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">width</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s2">" x "</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">height</span><span class="t-p">))</span>
+        <span class="t-n">about</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-s2">"resizable"</span> <span class="t-k">if</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_resizable</span> <span class="t-k">else</span> <span class="t-s2">"not resizable"</span><span class="t-p">)</span>
+        <span class="t-n">about</span><span class="t-o">.</span><span class="t-n">append</span><span class="t-p">(</span><span class="t-s2">"background "</span> <span class="t-o">+</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_background</span><span class="t-p">)</span>
+        <span class="t-n">lines</span> <span class="t-o">=</span> <span class="t-p">[</span><span class="t-s1">'Window "'</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_title</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s1">'"  ('</span> <span class="t-o">+</span>
+                 <span class="t-s2">", "</span><span class="t-o">.</span><span class="t-n">join</span><span class="t-p">(</span><span class="t-n">about</span><span class="t-p">)</span> <span class="t-o">+</span> <span class="t-s2">")"</span><span class="t-p">]</span>
+        <span class="t-n">lines</span><span class="t-o">.</span><span class="t-n">extend</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">_lines</span><span class="t-p">(</span><span class="t-s2">"  "</span><span class="t-p">))</span>
+        <span class="t-k">return</span> <span class="t-s2">"</span><span class="t-se">\n</span><span class="t-s2">"</span><span class="t-o">.</span><span class="t-n">join</span><span class="t-p">(</span><span class="t-n">lines</span><span class="t-p">)</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">mainloop</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">):</span>
+<span class="t-w">        </span><span class="t-sd">"""Shows the window. (In IDLE the window opens and waits for events;</span>
+<span class="t-sd">        here the layout is printed and mainloop returns at once.)"""</span>
+        <span class="t-nb">print</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">layout</span><span class="t-p">())</span>
+        <span class="t-nb">print</span><span class="t-p">(</span><span class="t-s2">"[mainloop: in IDLE the window would now wait for events]"</span><span class="t-p">)</span></code></pre>
+<h2>Solution</h2><div class="file">seatmap.py</div><pre class="code-block"><code><span class="t-sd">"""seatmap.py - the seat map shown on the screen at the door of</span>
+<span class="t-sd">computer lab 214."""</span>
+<span class="t-kn">from</span><span class="t-w"> </span><span class="t-nn">breezypythongui</span><span class="t-w"> </span><span class="t-kn">import</span> <span class="t-n">EasyFrame</span>
+
+
+<span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">seatName</span><span class="t-p">(</span><span class="t-n">rowIndex</span><span class="t-p">,</span> <span class="t-n">seatIndex</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""Returns a seat's name: row letter, then seat number.</span>
+<span class="t-sd">    seatName(0, 0) is "A1" and seatName(1, 2) is "B3"."""</span>
+    <span class="t-k">return</span> <span class="t-s2">"ABCDEFGH"</span><span class="t-p">[</span><span class="t-n">rowIndex</span><span class="t-p">]</span> <span class="t-o">+</span> <span class="t-nb">str</span><span class="t-p">(</span><span class="t-n">seatIndex</span> <span class="t-o">+</span> <span class="t-mi">1</span><span class="t-p">)</span>
+
+
+<span class="t-k">class</span><span class="t-w"> </span><span class="t-nc">SeatMap</span><span class="t-p">(</span><span class="t-n">EasyFrame</span><span class="t-p">):</span>
+<span class="t-w">    </span><span class="t-sd">"""Shows every seat of the lab in a grid."""</span>
+
+    <span class="t-k">def</span><span class="t-w"> </span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">rows</span> <span class="t-o">=</span> <span class="t-mi">4</span><span class="t-p">,</span> <span class="t-n">seats</span> <span class="t-o">=</span> <span class="t-mi">6</span><span class="t-p">,</span> <span class="t-n">outOfService</span> <span class="t-o">=</span> <span class="t-p">()):</span>
+<span class="t-w">        </span><span class="t-sd">"""Sets up a map of rows by seats. Seats named in outOfService</span>
+<span class="t-sd">        are shown in red."""</span>
+        <span class="t-n">EasyFrame</span><span class="t-o">.</span><span class="t-fm">__init__</span><span class="t-p">(</span><span class="t-bp">self</span><span class="t-p">,</span> <span class="t-n">title</span> <span class="t-o">=</span> <span class="t-s2">"Lab 214 Seat Map"</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">setResizable</span><span class="t-p">(</span><span class="t-kc">False</span><span class="t-p">)</span>
+        <span class="t-bp">self</span><span class="t-p">[</span><span class="t-s2">"background"</span><span class="t-p">]</span> <span class="t-o">=</span> <span class="t-s2">"lightgray"</span>
+
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">addLabel</span><span class="t-p">(</span><span class="t-n">text</span> <span class="t-o">=</span> <span class="t-s2">"Lab 214 - front of the room"</span><span class="t-p">,</span>
+                      <span class="t-n">row</span> <span class="t-o">=</span> <span class="t-mi">0</span><span class="t-p">,</span> <span class="t-n">column</span> <span class="t-o">=</span> <span class="t-mi">0</span><span class="t-p">,</span> <span class="t-n">columnspan</span> <span class="t-o">=</span> <span class="t-n">seats</span><span class="t-p">,</span>
+                      <span class="t-n">sticky</span> <span class="t-o">=</span> <span class="t-s2">"NSEW"</span><span class="t-p">)</span>
+
+        <span class="t-k">for</span> <span class="t-n">r</span> <span class="t-ow">in</span> <span class="t-nb">range</span><span class="t-p">(</span><span class="t-n">rows</span><span class="t-p">):</span>
+            <span class="t-k">for</span> <span class="t-n">s</span> <span class="t-ow">in</span> <span class="t-nb">range</span><span class="t-p">(</span><span class="t-n">seats</span><span class="t-p">):</span>
+                <span class="t-n">name</span> <span class="t-o">=</span> <span class="t-n">seatName</span><span class="t-p">(</span><span class="t-n">r</span><span class="t-p">,</span> <span class="t-n">s</span><span class="t-p">)</span>
+                <span class="t-n">label</span> <span class="t-o">=</span> <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">addLabel</span><span class="t-p">(</span><span class="t-n">text</span> <span class="t-o">=</span> <span class="t-n">name</span><span class="t-p">,</span> <span class="t-n">row</span> <span class="t-o">=</span> <span class="t-n">r</span> <span class="t-o">+</span> <span class="t-mi">1</span><span class="t-p">,</span> <span class="t-n">column</span> <span class="t-o">=</span> <span class="t-n">s</span><span class="t-p">,</span>
+                                      <span class="t-n">sticky</span> <span class="t-o">=</span> <span class="t-s2">"NSEW"</span><span class="t-p">)</span>
+                <span class="t-k">if</span> <span class="t-n">name</span> <span class="t-ow">in</span> <span class="t-n">outOfService</span><span class="t-p">:</span>
+                    <span class="t-n">label</span><span class="t-p">[</span><span class="t-s2">"foreground"</span><span class="t-p">]</span> <span class="t-o">=</span> <span class="t-s2">"red"</span>
+
+        <span class="t-bp">self</span><span class="t-o">.</span><span class="t-n">addLabel</span><span class="t-p">(</span><span class="t-n">text</span> <span class="t-o">=</span> <span class="t-s2">"Instructor station"</span><span class="t-p">,</span> <span class="t-n">row</span> <span class="t-o">=</span> <span class="t-n">rows</span> <span class="t-o">+</span> <span class="t-mi">1</span><span class="t-p">,</span>
+                      <span class="t-n">column</span> <span class="t-o">=</span> <span class="t-mi">0</span><span class="t-p">,</span> <span class="t-n">columnspan</span> <span class="t-o">=</span> <span class="t-n">seats</span><span class="t-p">,</span> <span class="t-n">sticky</span> <span class="t-o">=</span> <span class="t-s2">"NSEW"</span><span class="t-p">)</span>
+
+
+<span class="t-k">def</span><span class="t-w"> </span><span class="t-nf">main</span><span class="t-p">():</span>
+<span class="t-w">    </span><span class="t-sd">"""Instantiates the window and pops it up."""</span>
+    <span class="t-n">SeatMap</span><span class="t-p">(</span><span class="t-n">outOfService</span> <span class="t-o">=</span> <span class="t-p">[</span><span class="t-s2">"B3"</span><span class="t-p">,</span> <span class="t-s2">"D6"</span><span class="t-p">])</span><span class="t-o">.</span><span class="t-n">mainloop</span><span class="t-p">()</span>
+
+
+<span class="t-k">if</span> <span class="t-vm">__name__</span> <span class="t-o">==</span> <span class="t-s2">"__main__"</span><span class="t-p">:</span>
+    <span class="t-n">main</span><span class="t-p">()</span></code></pre>
+<h3>Walkthrough</h3><p>Window attributes can be set three ways (<code>EasyFrame.__init__</code> keywords, the attribute dictionary <code>self[&quot;background&quot;]</code>, or methods such as <code>setResizable</code>); any one is fine. Seats start at grid row 1 because the header takes row 0, so the row index <code>r</code> (0 for A) maps to grid row <code>r + 1</code>. A label&#x27;s default alignment is northwest, and <code>columnspan</code> only centers a widget across its columns when the widget is centered along that dimension, which is why the header and footer need <code>sticky = &quot;NSEW&quot;</code> as well as <code>columnspan = seats</code>. The label returned by <code>addLabel</code> can be kept in a temporary variable to change its <code>foreground</code> afterwards, or the color can be decided first and passed as <code>foreground = color</code>.</p>
+<h2>Test program</h2><p class="small">Students run it in the lab page (in the browser); the page compares the output automatically.</p><div class="file">run_tests.py</div><pre class="code-block"><code><span class="t-kn">from</span><span class="t-w"> </span><span class="t-nn">seatmap</span><span class="t-w"> </span><span class="t-kn">import</span> <span class="t-n">SeatMap</span>
+
+<span class="t-nb">print</span><span class="t-p">(</span><span class="t-s2">"--- a small room: 2 rows of 3 seats, B2 out of service ---"</span><span class="t-p">)</span>
+<span class="t-nb">print</span><span class="t-p">(</span><span class="t-n">SeatMap</span><span class="t-p">(</span><span class="t-n">rows</span> <span class="t-o">=</span> <span class="t-mi">2</span><span class="t-p">,</span> <span class="t-n">seats</span> <span class="t-o">=</span> <span class="t-mi">3</span><span class="t-p">,</span> <span class="t-n">outOfService</span> <span class="t-o">=</span> <span class="t-p">[</span><span class="t-s2">"B2"</span><span class="t-p">])</span><span class="t-o">.</span><span class="t-n">layout</span><span class="t-p">())</span>
+
+<span class="t-nb">print</span><span class="t-p">(</span><span class="t-s2">"--- a narrow room: 3 rows of 2 seats, A1 and C2 out ---"</span><span class="t-p">)</span>
+<span class="t-nb">print</span><span class="t-p">(</span><span class="t-n">SeatMap</span><span class="t-p">(</span><span class="t-n">rows</span> <span class="t-o">=</span> <span class="t-mi">3</span><span class="t-p">,</span> <span class="t-n">seats</span> <span class="t-o">=</span> <span class="t-mi">2</span><span class="t-p">,</span> <span class="t-n">outOfService</span> <span class="t-o">=</span> <span class="t-p">[</span><span class="t-s2">"A1"</span><span class="t-p">,</span> <span class="t-s2">"C2"</span><span class="t-p">])</span><span class="t-o">.</span><span class="t-n">layout</span><span class="t-p">())</span></code></pre><h3>Expected output</h3><pre class="output">--- a small room: 2 rows of 3 seats, B2 out of service ---
+Window &quot;Lab 214 Seat Map&quot;  (not resizable, background lightgray)
+  row 0  cols 0-2     Label             &quot;Lab 214 - front of the room&quot;   (sticky NSEW)
+  row 1  col 0        Label             &quot;A1&quot;   (sticky NSEW)
+  row 1  col 1        Label             &quot;A2&quot;   (sticky NSEW)
+  row 1  col 2        Label             &quot;A3&quot;   (sticky NSEW)
+  row 2  col 0        Label             &quot;B1&quot;   (sticky NSEW)
+  row 2  col 1        Label             &quot;B2&quot;   (sticky NSEW, foreground red)
+  row 2  col 2        Label             &quot;B3&quot;   (sticky NSEW)
+  row 3  cols 0-2     Label             &quot;Instructor station&quot;   (sticky NSEW)
+--- a narrow room: 3 rows of 2 seats, A1 and C2 out ---
+Window &quot;Lab 214 Seat Map&quot;  (not resizable, background lightgray)
+  row 0  cols 0-1     Label             &quot;Lab 214 - front of the room&quot;   (sticky NSEW)
+  row 1  col 0        Label             &quot;A1&quot;   (sticky NSEW, foreground red)
+  row 1  col 1        Label             &quot;A2&quot;   (sticky NSEW)
+  row 2  col 0        Label             &quot;B1&quot;   (sticky NSEW)
+  row 2  col 1        Label             &quot;B2&quot;   (sticky NSEW)
+  row 3  col 0        Label             &quot;C1&quot;   (sticky NSEW)
+  row 3  col 1        Label             &quot;C2&quot;   (sticky NSEW, foreground red)
+  row 4  cols 0-1     Label             &quot;Instructor station&quot;   (sticky NSEW)
+</pre>
+<h2>Structure checks</h2><p class="small">Patterns run on the student's code with comments removed and string contents blanked (unless strings are included; HTML attribute values are never blanked). Matching is case-sensitive unless flags contain <code>i</code>.</p><table><thead><tr><th>Check</th><th>Req.</th><th>What it looks for</th><th>Patterns</th></tr></thead><tbody><tr><td>C1</td><td>R1</td><td>the window can&#x27;t be resized<div class="small">in <code>SeatMap.__init__</code></div></td><td><div><span class="tag">require</span> <code>setResizable\s*\(\s*False\s*\)</code></div><div><span class="tag">require</span> <code>resizable\s*=\s*False</code></div></td></tr><tr><td>C2</td><td>R1</td><td>a light gray background<div class="small">in <code>SeatMap.__init__</code>, strings included</div></td><td><div><span class="tag">require</span> <code>self\s*\[\s*&quot;background&quot;\s*\]\s*=\s*&quot;lightgray&quot;</code></div><div><span class="tag">require</span> <code>setBackground\s*\(\s*&quot;lightgray&quot;\s*\)</code></div><div><span class="tag">require</span> <code>EasyFrame\.__init__\s*\([^)]*background\s*=\s*&quot;lightgray&quot;</code></div></td></tr><tr><td>C3</td><td>R2</td><td>spans follow <code>seats</code><div class="small">in <code>SeatMap.__init__</code></div></td><td><div><span class="tag">require</span> <code>columnspan\s*=\s*seats</code></div><div><span class="tag">forbid</span> <code>columnspan\s*=\s*\d</code></div></td></tr><tr><td>C4</td><td>R3</td><td>a nested loop over rows, then seats<div class="small">in <code>SeatMap.__init__</code></div></td><td><div><span class="tag">require</span> <code>for\s+\w+\s+in\s+range\s*\(\s*rows\s*\)\s*:[\s\S]*for\s+\w+\s+in\s+range\s*\(\s*seats\s*\)\s*:</code></div></td></tr><tr><td>C5</td><td>R3</td><td>each seat in its own row and column<div class="small">in <code>SeatMap.__init__</code></div></td><td><div><span class="tag">require</span> <code>^(?=[\s\S]*row\s*=\s*\w+\s*\+\s*1\b)(?=[\s\S]*column\s*=\s*(?!0\b)\w+)</code></div></td></tr><tr><td>C6</td><td>R4</td><td>seats are compared with <code>outOfService</code><div class="small">in <code>SeatMap.__init__</code></div></td><td><div><span class="tag">require</span> <code>\bin\s+outOfService\b</code></div></td></tr><tr><td>C7</td><td>R4</td><td>out-of-service seats turn red<div class="small">in <code>SeatMap.__init__</code>, strings included</div></td><td><div><span class="tag">require</span> <code>foreground(&quot;\s*\])?\s*=\s*(&quot;red&quot;|\w+)</code></div></td></tr><tr><td>C8</td><td>R5</td><td>the station goes in row <code>rows + 1</code><div class="small">in <code>SeatMap.__init__</code></div></td><td><div><span class="tag">require</span> <code>row\s*=\s*rows\s*\+\s*1</code></div></td></tr></tbody></table>
+<h2>Messages students see when a check fails</h2><dl><dt>C1 · the window can&#x27;t be resized</dt><dd><p>Freeze the window with <code>self.setResizable(False)</code>, or pass <code>resizable = False</code> to <code>EasyFrame.__init__</code>.</p></dd><dt>C2 · a light gray background</dt><dd><p>Set the window&#x27;s background with <code>self[&quot;background&quot;] = &quot;lightgray&quot;</code> (the window&#x27;s attribute dictionary) or <code>self.setBackground(&quot;lightgray&quot;)</code>.</p></dd><dt>C3 · spans follow <code>seats</code></dt><dd><p>Span the header and the instructor&#x27;s station across <code>columnspan = seats</code> columns. A fixed number such as <code>6</code> breaks the map of a 3-seat room.</p></dd><dt>C4 · a nested loop over rows, then seats</dt><dd><p>Put a loop <code>for s in range(seats):</code> inside a loop <code>for r in range(rows):</code>, so every row gets a full set of seats (Exercise 9-3, question 3, is the same pattern).</p></dd><dt>C5 · each seat in its own row and column</dt><dd><p>Compute the cell from the loop variables: <code>row = r + 1</code> (row 0 is the header) and <code>column = s</code>. A constant <code>column = 0</code> puts every seat in one cell.</p></dd><dt>C6 · seats are compared with <code>outOfService</code></dt><dd><p>Test each seat&#x27;s name with <code>if name in outOfService:</code> before deciding its color.</p></dd><dt>C7 · out-of-service seats turn red</dt><dd><p>Set the label&#x27;s foreground: <code>label[&quot;foreground&quot;] = &quot;red&quot;</code> on the label that <code>addLabel</code> returned, or <code>foreground = &quot;red&quot;</code> when adding it.</p></dd><dt>C8 · the station goes in row <code>rows + 1</code></dt><dd><p>The seats fill grid rows 1 to <code>rows</code>, so the station belongs in <code>row = rows + 1</code>. The starter&#x27;s <code>row = 5</code> is only right for a 4-row room.</p></dd></dl>
+<h2>Progressive hints</h2><ol><li><p>Run the starter and look for the word <code>OVERLAPS</code>: which two numbers in <code>addLabel</code> decide where a label goes, and why are they the same for every seat?</p></li><li><p>Write the two loops first with only <code>print(seatName(r, s), r + 1, s)</code> inside, run, and check the rows and columns. Then replace the print with <code>addLabel</code>.</p></li><li><p><code>columnspan</code> alone doesn&#x27;t center the header: a label sticks to the northwest corner of its cells unless <code>sticky</code> says otherwise.</p></li></ol>
+<h2>Reflection: questions and model answers</h2><ol><li><p>Why does the header need both <code>columnspan = seats</code> and <code>sticky = &quot;NSEW&quot;</code>? What would each one alone look like?</p><div class="answer"><p>columnspan lets the label occupy all the seat columns, but a label sticks to the northwest corner of its area by default, so alone it would still sit at the top left. sticky NSEW alone would center it only within column 0. Spanning only takes effect when the widget is centered along that dimension, so both are needed.</p></div></li><li><p>Your <code>__init__</code> takes <code>rows</code> and <code>seats</code> instead of using 4 and 6. Which lines would have broken in a 3-seat room if the numbers were hard-coded?</p><div class="answer"><p>The inner loop would add 6 seats instead of 3, the header and station would span 6 columns, and the station would sit in row 5 instead of row rows + 1. Computing every position from the parameters makes one class work for every room.</p></div></li></ol>
+<h2>Extension</h2><p>Exercise 9-3, question 4: a window with two widgets in its first row and four in its second. Using only <code>columnspan</code> and <code>sticky</code>, how can both rows look evenly spaced? (Hint: how many columns does the grid need?) Section 9.7 shows a cleaner answer with panels.</p>
+<h2>Rubric</h2><p class="small">Default rubric; replace with your own in the spec (<code>rubric</code>).</p><table><thead><tr><th>Criterion</th><th>Points</th><th>Evidence</th></tr></thead><tbody><tr><td>Requirements</td><td>4</td><td>The code meets each requirement. The lab&#x27;s checks are a guide; the code itself is also read.</td></tr><tr><td>Behaviour</td><td>3</td><td>The test program&#x27;s output matches the expected output.</td></tr><tr><td>Reflection</td><td>2</td><td>Answers explain <em>why</em>, in your own words, using the reading&#x27;s terms.</td></tr><tr><td>Code quality</td><td>1</td><td>Readable names, consistent indentation, no leftover dead code.</td></tr><tr><td><strong>Total</strong></td><td><strong>10</strong></td><td></td></tr></tbody></table>
+<h2>Notes for posting</h2><ul><li>Solution policy: <strong>after_attempts</strong>. The solution is encoded inside the student page, not secured: a determined student can extract it. Use <code>"solution_policy": "never"</code> for graded work.</li><li>The expected output is hidden until a student has compared their own output once. The report says whether the expected output was on screen before the student's output matched, and whether the output was produced in the page or pasted; when in doubt, run their code yourself.</li><li>Python runs in the browser with Pyodide, downloaded from a CDN on first use (about 12 MB, then cached). It needs the page to be opened from a web address (Blackboard is fine), not as a file on disk.</li><li>Students submit the lab report (.txt) and their code file(s) to a Blackboard Assignment; the assignment text is in <code>blackboard/</code>.</li><li>Keep this guide out of student-visible content areas.</li></ul>
+</div>
+</body>
+</html>
