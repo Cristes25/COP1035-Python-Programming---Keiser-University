@@ -1,0 +1,1504 @@
+{
+ "course": "COP1035 · Python Programming",
+ "collection_title": "Chapter 10: Design with Classes",
+ "collection_intro": "Short, ungraded practice checks for sections 10.1–10.4 of *Fundamentals of Python: First Programs*, 3e. Only your first try on each question counts toward your score, so answer before you peek.",
+ "theme": "harbor",
+ "background": "pattern",
+ "checks": [
+  {
+   "id": "10.1-inside-objects-and-classes",
+   "title": "Inside objects and classes",
+   "subtitle": "The self parameter, instance variables, accessors and mutators, __str__, and how long an object lives",
+   "source": "Ch. 10, section 10.1 (pp. 266–272)",
+   "intro": "A gradebook holds thirty `Student` objects built from one class, and changing Maria's score must never touch Juan's. Six questions on how a class keeps each object's state separate, and on the small slips that break it.",
+   "takeaways": [
+    "A class is one blueprint; each object has its own instance variables. Only names written with `self.` belong to the object: a plain name inside a method is a temporary variable that disappears when the method returns.",
+    "Python passes the object before the dot as the first argument of every method call, which is why each method header starts with `self`.",
+    "What makes a method an accessor is that it leaves the object's state unchanged, not that its name starts with `get` or that it returns a value."
+   ],
+   "questions": [
+    {
+     "id": "missing-self",
+     "concept": "The self parameter",
+     "level": "analyze",
+     "stem": "This program stops with `TypeError: Timer.add() takes 1 positional argument but 2 were given`. The call `t.add(5)` shows only one argument. Where does the second one come from?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Timer(object):\n    def __init__(self):\n        self.minutes = 0\n\n    def add(amount):\n        self.minutes += amount\n\nt = Timer()\nt.add(5)",
+      "verify": {
+       "expect": "runtime_error",
+       "error_contains": [
+        "TypeError",
+        "2 were given"
+       ]
+      }
+     },
+     "options": [
+      {
+       "text": "Python passes `t` itself as the first argument, and `add` has no `self` to receive it.",
+       "feedback": "The object before the dot always travels as the first argument. `add` has room for one value, so receiving both `t` and `5` is one too many.",
+       "correct": true
+      },
+      {
+       "text": "Python passes the class `Timer` along with the 5, because `add` is defined inside that class.",
+       "feedback": "Something extra is passed, but it is the particular object `t`, not the class. A method needs to know which timer to change."
+      },
+      {
+       "text": "`__init__` hands `self.minutes` on to `add`, so the method receives both the 0 and the 5.",
+       "feedback": "`__init__` ran and finished when the timer was created. It stores values in the object; it does not feed arguments to later calls."
+      },
+      {
+       "text": "`amount` is counted once in the method header and once more on the line where the body uses it.",
+       "feedback": "Using a parameter in the body adds nothing to the count. Python compares the values passed in the call with the parameters in the header."
+      }
+     ],
+     "hint": "What does Python need to know, besides the 5, to run `add` for this particular timer?",
+     "explanation": "When a method is called with an object, Python binds the method's first parameter to that object. The header must therefore begin with `self`, even when the call seems to pass nothing for it: `def add(self, amount)`.",
+     "aside": "The name `self` is a very strong convention, not a keyword. Python would accept any name for the first parameter, but nearly every Python programmer and tool expects `self`.",
+     "ref": "Section 10.1, \"Method Definitions\" (p. 269)"
+    },
+    {
+     "id": "self-dot-or-local",
+     "concept": "Instance variables and temporary variables",
+     "level": "apply",
+     "stem": "What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Tank(object):\n    def __init__(self, liters):\n        self.liters = liters\n\n    def drain(self, amount):\n        liters = self.liters - amount\n\n    def fill(self, amount):\n        self.liters += amount\n\na = Tank(50)\nb = Tank(50)\na.drain(20)\nb.fill(10)\nprint(a.liters, b.liters)",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`50 60`",
+       "feedback": "`drain` stores its result in a plain name, `liters`, which vanishes when the method ends, so `a` keeps 50. `fill` changes `self.liters`, so `b` really becomes 60.",
+       "correct": true
+      },
+      {
+       "text": "`30 60`",
+       "feedback": "This treats `liters` and `self.liters` as the same variable. Without `self.`, the assignment in `drain` creates a temporary variable and the tank is untouched."
+      },
+      {
+       "text": "`40 40`",
+       "feedback": "This lets both tanks share one amount. Each object has its own instance variables, so whatever happens to `b` cannot affect `a`."
+      },
+      {
+       "text": "`60 60`",
+       "feedback": "It is true that `drain` changes nothing, but `fill` was called on `b` only. The two tanks do not share their `liters`."
+      }
+     ],
+     "hint": "Compare the left side of the assignment in `drain` with the left side of the one in `fill`.",
+     "explanation": "An instance variable is always written with `self.` and lasts as long as its object. A name without `self.` inside a method is temporary: Python raises no error, and the object's state silently stays the same.",
+     "ref": "Section 10.1, \"The __init__ Method and Instance Variables\" (p. 269)"
+    },
+    {
+     "id": "score-zero",
+     "concept": "An interface that counts from 1",
+     "level": "analyze",
+     "stem": "The interface says scores are counted from 1. A user who is used to lists asks for score 0. What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Student(object):\n    def __init__(self, name, scores):\n        self.name = name\n        self.scores = scores\n\n    def getScore(self, i):\n        \"\"\"Returns the ith score, counting from 1.\"\"\"\n        return self.scores[i - 1]\n\ns = Student(\"Maria\", [70, 80, 90])\nprint(s.getScore(0))",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`90`",
+       "feedback": "`i - 1` becomes -1, and index -1 is the last item of a Python list. The caller gets a believable but wrong score, with no error.",
+       "correct": true
+      },
+      {
+       "text": "`70`",
+       "feedback": "This counts from 0, as a list does. `getScore` subtracts 1 first, so the first score is `getScore(1)`."
+      },
+      {
+       "text": "`IndexError`",
+       "feedback": "An index that is too large would raise this. After the subtraction the index is -1, which Python accepts for a list."
+      },
+      {
+       "text": "`None`",
+       "feedback": "A method returns `None` when it has no `return`. This one returns whatever the list holds at the computed index."
+      }
+     ],
+     "hint": "Work out the actual list index first. What does Python do with that index?",
+     "explanation": "The method translates positions counted from 1 into list indexes counted from 0. A position outside the promised range is not always caught: 0 turns into index -1, which quietly means \"the last one\". That is why an interface must state which arguments are allowed.",
+     "ref": "Section 10.1, Table 10-1 (p. 267) and the `Student` class (p. 268)"
+    },
+    {
+     "id": "getter-that-sorts",
+     "concept": "Accessors and mutators",
+     "level": "evaluate",
+     "stem": "`minutes` holds the song lengths in playing order. A teammate says `getLongest` is an accessor. Which judgment holds up?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Playlist(object):\n    def __init__(self, minutes):\n        self.minutes = minutes    # in playing order\n\n    def getLongest(self):\n        self.minutes.sort()\n        return self.minutes[-1]",
+      "verify": {
+       "expect": "runs"
+      }
+     },
+     "options": [
+      {
+       "text": "It is a mutator in practice: it leaves the songs in a different playing order.",
+       "feedback": "`sort` rearranges the object's own list. Everyone who uses the playlist afterward sees the new order, so the state has changed.",
+       "correct": true
+      },
+      {
+       "text": "It is an accessor: its name starts with `get`, and it returns a value, not `None`.",
+       "feedback": "Names and return values are only hints. The definition is about whether the object's state can change, and here it does."
+      },
+      {
+       "text": "It is an accessor: the same songs are still in the list, so nothing about the object changed.",
+       "feedback": "The songs are the same, but their order is part of this object's state: the comment says the list is in playing order."
+      },
+      {
+       "text": "It is neither one: `sort` belongs to the list class, so the playlist is not responsible for it.",
+       "feedback": "The list is stored in the playlist's instance variable. Changing that list through any method changes the playlist's state."
+      }
+     ],
+     "hint": "Call `getLongest`, then play the songs. Would the listener notice?",
+     "explanation": "Accessors let a user observe an object without changing it; mutators change its state. Changing a list held in an instance variable counts as changing the object. Here `max(self.minutes)` gives the answer and leaves the order alone.",
+     "ref": "Section 10.1, \"Accessors and Mutators\" (p. 270)"
+    },
+    {
+     "id": "str-that-prints",
+     "concept": "What __str__ must do",
+     "level": "analyze",
+     "stem": "What happens when this program runs?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Badge(object):\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        print(\"Name: \" + self.name)\n\nb = Badge(\"Ana\")\nprint(b)",
+      "verify": {
+       "expect": "runtime_error",
+       "error_contains": [
+        "TypeError",
+        "non-string"
+       ]
+      }
+     },
+     "options": [
+      {
+       "text": "It prints `Name: Ana`, then stops with a `TypeError`.",
+       "feedback": "`print(b)` asks `__str__` for a string. The method displays the text itself but returns `None`, and Python rejects that.",
+       "correct": true
+      },
+      {
+       "text": "It prints `Name: Ana` and then ends normally.",
+       "feedback": "The text does appear, which makes the bug easy to miss. But `print(b)` still needs a string back from `__str__`, and none is returned."
+      },
+      {
+       "text": "It prints `Name: Ana`, then `None` on the next line.",
+       "feedback": "That is what `print` does with an ordinary function that returns `None`. `__str__` is stricter: its result must be a string."
+      },
+      {
+       "text": "It prints a line like `<__main__.Badge object at 0x...>`.",
+       "feedback": "Python shows that form when a class has no `__str__` of its own. This class has one, so Python calls it."
+      }
+     ],
+     "hint": "`print(b)` calls `str(b)`, which calls `b.__str__()`. What value comes back?",
+     "explanation": "`__str__` builds and *returns* a string; displaying it is the caller's job. That keeps it usable everywhere: in `print(b)`, in `str(b)` joined to other text, or in a window's label.",
+     "ref": "Section 10.1, \"The __str__ Method\" (pp. 269–270)"
+    },
+    {
+     "id": "still-alive",
+     "concept": "The lifetime of objects",
+     "level": "understand",
+     "stem": "After these three lines, can Python recycle the storage of the `Student` object?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "s = Student(\"Sam\", 10)\nroster = [s]\ns = None",
+      "verify": {
+       "expect": "output",
+       "output": "Sam",
+       "program": "class Student(object):\n    def __init__(self, name, number):\n        self.name = name\n        self.scores = [0] * number\n\ns = Student(\"Sam\", 10)\nroster = [s]\ns = None\nprint(roster[0].name)"
+      }
+     },
+     "options": [
+      {
+       "text": "No, because `roster[0]` still refers to the object.",
+       "feedback": "An object stays alive as long as the program can reach it. The list holds a second reference, so the student is still reachable.",
+       "correct": true
+      },
+      {
+       "text": "Yes, because `s` created the object and `s` is now `None`.",
+       "feedback": "`s` is only a name that referred to the object. Giving the name a new value removes one reference, not the object."
+      },
+      {
+       "text": "Yes, because `roster` holds a copy, so the original is unused.",
+       "feedback": "Putting an object in a list stores a reference to that same object. There is only one `Student` here."
+      },
+      {
+       "text": "No, because Python keeps every object until the program ends.",
+       "feedback": "Objects can go much earlier: once no reference remains, garbage collection may reclaim the storage while the program is still running."
+      }
+     ],
+     "hint": "How many ways can the program still reach that student?",
+     "explanation": "An object's life begins when its class is instantiated, and it becomes a candidate for garbage collection when the program can no longer refer to it. Variables and list items are references, so removing one leaves the object alive if another remains.",
+     "aside": "The standard Python interpreter counts the references to each object and usually frees it the moment the count reaches zero. A separate collector looks for groups of objects that refer only to each other.",
+     "ref": "Section 10.1, \"The Lifetime of Objects\" (pp. 270–271)"
+    }
+   ]
+  },
+  {
+   "id": "10.2a-rational-numbers-and-operators",
+   "title": "Rational numbers and operators",
+   "subtitle": "Operator methods, results that are new objects, equality, and what sorting needs",
+   "source": "Ch. 10, section 10.2 (pp. 279–284)",
+   "intro": "Python can add 2 and 3, but it has no idea what `+` should mean for a class you wrote five minutes ago. Six questions on teaching the operators to work with your own objects, and on what they do until you teach them.",
+   "takeaways": [
+    "An operator is shorthand for a method call on the *left* operand: `x + y` means `x.__add__(y)`. Overloading an operator means defining that method.",
+    "An arithmetic method builds and returns a new object and leaves both operands alone, so results can be combined in longer expressions.",
+    "Without an `__eq__` of its own, a class compares by identity: two objects with the same contents are not equal. A good `__eq__` checks identity, then type, then contents."
+   ],
+   "questions": [
+    {
+     "id": "left-operand",
+     "concept": "Which object receives the operator",
+     "level": "analyze",
+     "stem": "What happens when the last two lines run?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Money(object):\n    def __init__(self, cents):\n        self.cents = cents\n\n    def __mul__(self, count):\n        return Money(self.cents * count)\n\n    def __str__(self):\n        return str(self.cents) + \" cents\"\n\nticket = Money(250)\nprint(ticket * 3)\nprint(3 * ticket)",
+      "verify": {
+       "expect": "runtime_error",
+       "error_contains": [
+        "TypeError",
+        "unsupported operand"
+       ]
+      }
+     },
+     "options": [
+      {
+       "text": "The first prints `750 cents`; the second raises a `TypeError`.",
+       "feedback": "`ticket * 3` calls `ticket.__mul__(3)`. In `3 * ticket` the left operand is an `int`, which does not know how to multiply by a `Money` object.",
+       "correct": true
+      },
+      {
+       "text": "Both print `750 cents`, because order does not matter in multiplication.",
+       "feedback": "That is true of numbers, but Python does not know your class follows that rule. The method is looked up on the left operand."
+      },
+      {
+       "text": "Both raise a `TypeError`, because `__mul__` must be called by its full name.",
+       "feedback": "The operator is exactly the shorthand for that call: `ticket * 3` runs `ticket.__mul__(3)`."
+      },
+      {
+       "text": "The first prints `750 cents`; the second prints `250 cents` three times.",
+       "feedback": "Repeating is what `*` means for strings and lists. Each class defines its own meaning, and `int` has none for `Money`."
+      }
+     ],
+     "hint": "Rewrite each expression as a method call. Which object comes before the dot?",
+     "explanation": "The object on which the operator's method is called is the left operand, and the method's second parameter receives the right one. A class's `__mul__` therefore handles only expressions where its object is on the left.",
+     "aside": "Python offers a second chance: when the left operand can't do the job, it tries a \"reflected\" method on the right one. Defining `__rmul__` in `Money` would make `3 * ticket` work.",
+     "ref": "Section 10.2, \"Rational Number Arithmetic and Operator Overloading\" (p. 281)"
+    },
+    {
+     "id": "add-that-mutates",
+     "concept": "Operators return new objects",
+     "level": "analyze",
+     "stem": "A student's `__add__` seems to work, because the total is right. What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Money(object):\n    def __init__(self, cents):\n        self.cents = cents\n\n    def __add__(self, other):\n        self.cents += other.cents\n        return self\n\na = Money(100)\nb = Money(50)\ntotal = a + b\nprint(total.cents, a.cents)",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`150 150`",
+       "feedback": "The method changes `self`, which is `a`, and then returns that same object. `total` and `a` are two names for one `Money` object.",
+       "correct": true
+      },
+      {
+       "text": "`150 100`",
+       "feedback": "This is what an addition should do, and what it would do if the method built a new `Money`. This one modifies the left operand."
+      },
+      {
+       "text": "`100 150`",
+       "feedback": "This swaps the roles. Both names end up referring to the object whose cents were increased, so they cannot differ."
+      },
+      {
+       "text": "`150 50`",
+       "feedback": "The 50 belongs to `b`, which is only read. The question is what happened to `a`, the left operand."
+      }
+     ],
+     "hint": "Which object is `self` during `a + b`, and which object does the method return?",
+     "explanation": "Nobody expects `x + y` to change `x`. Each arithmetic method should build and return a new object holding the result, as `return Money(self.cents + other.cents)` would, and leave both operands as they were.",
+     "ref": "Section 10.2, \"Rational Number Arithmetic and Operator Overloading\" (p. 281)"
+    },
+    {
+     "id": "reduce-in-constructor",
+     "concept": "Work done once, in the constructor",
+     "level": "apply",
+     "stem": "In this version of `Rational`, `_reduce` divides both parts by their greatest common divisor. What does the last line print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Rational(object):\n    def __init__(self, numer, denom):\n        self.numer = numer\n        self.denom = denom\n        self._reduce()\n\n    def __add__(self, other):\n        newNumer = self.numer * other.denom + \\\n                   other.numer * self.denom\n        newDenom = self.denom * other.denom\n        return Rational(newNumer, newDenom)\n\n    # _reduce and __str__ are defined here\n\nprint(Rational(1, 4) + Rational(1, 4))",
+      "verify": {
+       "expect": "output",
+       "program": "from math import gcd\nclass Rational(object):\n    def __init__(self, numer, denom):\n        self.numer = numer\n        self.denom = denom\n        self._reduce()\n\n    def __add__(self, other):\n        newNumer = self.numer * other.denom + \\\n                   other.numer * self.denom\n        newDenom = self.denom * other.denom\n        return Rational(newNumer, newDenom)\n\n    # _reduce and __str__ are defined here\n    def _reduce(self):\n        d = gcd(self.numer, self.denom)\n        self.numer //= d\n        self.denom //= d\n\n    def __str__(self):\n        return str(self.numer) + \"/\" + str(self.denom)\n\nprint(Rational(1, 4) + Rational(1, 4))"
+      }
+     },
+     "options": [
+      {
+       "text": "`1/2`",
+       "feedback": "`__add__` computes 8 and 16 and passes them to `Rational(8, 16)`. The constructor reduces every new number, including this one.",
+       "correct": true
+      },
+      {
+       "text": "`8/16`",
+       "feedback": "These are the numbers `__add__` computes, but it hands them to the constructor, and the constructor calls `_reduce` before anyone sees them."
+      },
+      {
+       "text": "`2/4`",
+       "feedback": "This is how you would add quarters by hand. The code uses the general rule, and the result is reduced to lowest terms."
+      },
+      {
+       "text": "`2/8`",
+       "feedback": "Adding tops and bottoms separately is a common slip with fractions. The method cross-multiplies the numerators instead."
+      }
+     ],
+     "hint": "`__add__` ends by calling `Rational(...)`. What does that call always do?",
+     "explanation": "Every `Rational` is created by the constructor, so reducing there guarantees that every number is always in lowest terms. No arithmetic method has to remember to do it, and comparing two numbers part by part becomes safe.",
+     "aside": "Python's standard library already has a class like this one. After `from fractions import Fraction`, `Fraction(1, 4) + Fraction(1, 4)` gives `Fraction(1, 2)`, also in lowest terms.",
+     "ref": "Section 10.2, \"Rational Numbers\" (pp. 279–281)"
+    },
+    {
+     "id": "default-equality",
+     "concept": "Equality without __eq__",
+     "level": "apply",
+     "stem": "What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Point(object):\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\np = Point(2, 3)\nq = Point(2, 3)\nr = p\nprint(p == q, p == r)",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`False True`",
+       "feedback": "With no `__eq__` in `Point`, Python uses the one inherited from `object`, which tests identity. `p` and `q` are two objects; `p` and `r` are one.",
+       "correct": true
+      },
+      {
+       "text": "`True True`",
+       "feedback": "This compares contents. Python will do that only if the class defines an `__eq__` that says which contents matter."
+      },
+      {
+       "text": "`True False`",
+       "feedback": "This reverses the two cases. `r = p` makes no new object, so `p` and `r` are the most equal pair possible."
+      },
+      {
+       "text": "`False False`",
+       "feedback": "The first part follows the identity rule, but `r = p` gives a second name to the same object, so the second test succeeds."
+      }
+     ],
+     "hint": "How many `Point` objects does this program create?",
+     "explanation": "Unless a class defines `__eq__`, `==` falls back on object identity: it is `True` only when both sides are the very same object. That is too narrow for things like points or fractions, where equal contents should mean equal objects.",
+     "aside": "Defining `__eq__` has a side effect: unless you also define `__hash__`, Python stops letting objects of that class be dictionary keys or set members.",
+     "ref": "Section 10.2, \"Equality and the __eq__ Method\" (pp. 282–283)"
+    },
+    {
+     "id": "eq-without-type-test",
+     "concept": "The type test in __eq__",
+     "level": "analyze",
+     "stem": "To shorten the method, a student removes the test that compares the types of `self` and `other`. What does the last line do now?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Rational(object):\n    def __init__(self, numer, denom):\n        self.numer = numer\n        self.denom = denom\n\n    def __eq__(self, other):\n        if self is other:\n            return True\n        else:\n            return self.numer == other.numer and \\\n                   self.denom == other.denom\n\nprint(Rational(1, 2) == \"half\")",
+      "verify": {
+       "expect": "runtime_error",
+       "error_contains": [
+        "AttributeError",
+        "numer"
+       ]
+      }
+     },
+     "options": [
+      {
+       "text": "It raises an `AttributeError`, because a string has no `numer`.",
+       "feedback": "The objects are not identical, so the method goes on to read `other.numer`. The string `\"half\"` has no such attribute.",
+       "correct": true
+      },
+      {
+       "text": "It prints `False`, because a fraction and a string can never be equal.",
+       "feedback": "`False` is the answer we want, but nothing in this version produces it. The deleted type test was the line that did."
+      },
+      {
+       "text": "It raises a `TypeError`, because `==` needs operands of the same type.",
+       "feedback": "Any two objects may be compared with `==`. Python calls this method without complaint; the trouble starts inside it."
+      },
+      {
+       "text": "It prints `None`, because no branch of the method handles a string.",
+       "feedback": "The `else` branch handles everything that is not identical, strings included. It fails while computing its answer."
+      }
+     ],
+     "hint": "Trace it with `other` equal to `\"half\"`. Which expression is the first to need something a string lacks?",
+     "explanation": "An equality test should work with any kind of object. Checking identity first is quick, checking the type second makes the rest safe, and only then may the method read the other object's instance variables.",
+     "ref": "Section 10.2, \"Equality and the __eq__ Method\" (p. 283)"
+    },
+    {
+     "id": "sortable",
+     "concept": "Comparison methods and sort",
+     "level": "apply",
+     "stem": "The last line raises a `TypeError`. Which method should be added to `Song` so that the list can be sorted by length?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Song(object):\n    def __init__(self, title, seconds):\n        self.title = title\n        self.seconds = seconds\n\nsongs = [Song(\"Dawn\", 245), Song(\"Tide\", 198)]\nsongs.sort()",
+      "verify": {
+       "expect": "runtime_error",
+       "error_contains": [
+        "TypeError",
+        "'<' not supported"
+       ]
+      }
+     },
+     "options": [
+      {
+       "text": "`__lt__`, because `sort` puts items in order by comparing them with `<`.",
+       "feedback": "`sort` needs to ask whether one song comes before another. Defining `__lt__` answers that question for `Song` objects.",
+       "correct": true
+      },
+      {
+       "text": "`__eq__`, because `sort` has to find out first which of the items are equal.",
+       "feedback": "Equality alone cannot order anything: knowing that two songs differ does not say which comes first."
+      },
+      {
+       "text": "`__str__`, because `sort` puts objects in order by the text that they print.",
+       "feedback": "`sort` never looks at the printed form. It compares the objects themselves, so they must be comparable."
+      },
+      {
+       "text": "`sort`, because each class has to supply its own version of the list method.",
+       "feedback": "`sort` belongs to the list, and it already works. What is missing is a way to compare two of the items."
+      }
+     ],
+     "hint": "The error message mentions an operator that is not supported between two `Song` objects. Which one would sorting need?",
+     "explanation": "Built-in operations are written in terms of the standard operators. Once a class defines the comparison methods, tools such as a list's `sort` can use its objects without knowing anything else about them.",
+     "ref": "Section 10.2, \"Comparison Methods\" (p. 282)"
+    }
+   ]
+  },
+  {
+   "id": "10.2b-accounts-class-variables-and-pickling",
+   "title": "Accounts, class variables and pickling",
+   "subtitle": "Shared versus individual data, methods that report problems, and saving objects to files",
+   "source": "Ch. 10, section 10.2 (pp. 284–290)",
+   "intro": "A bank raises its interest rate once and every account must follow; a customer's deposit must reach only one. Six questions on where data should live, how methods report trouble, and how objects survive after the program ends.",
+   "takeaways": [
+    "Data owned by one object goes in an instance variable; a value held in common by all objects goes in a class variable, reached through the class name. Changing the class variable changes it for every object at once.",
+    "A method's return value is part of its interface. `withdraw` returns `None` on success and a message on failure, so the caller must test for the message, not for \"success\".",
+    "`pickle.dump` and `pickle.load` turn whole objects into file data and back. The end of the file is announced by an `EOFError`, so the loading loop ends in an `except` clause."
+   ],
+   "questions": [
+    {
+     "id": "change-the-class-variable",
+     "concept": "Class variables are shared",
+     "level": "apply",
+     "stem": "What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Ticket(object):\n    FEE = 2\n\n    def __init__(self, price):\n        self.price = price\n\n    def total(self):\n        return self.price + Ticket.FEE\n\na = Ticket(10)\nb = Ticket(20)\nTicket.FEE = 5\nprint(a.total(), b.total())",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`15 25`",
+       "feedback": "`total` looks up `Ticket.FEE` each time it runs, and by then the class holds 5. Both tickets see the new fee, although they were created before it changed.",
+       "correct": true
+      },
+      {
+       "text": "`12 22`",
+       "feedback": "This assumes each ticket kept the fee from the day it was created. Only `price` is stored in the object; `FEE` stays in the class."
+      },
+      {
+       "text": "`15 22`",
+       "feedback": "A class variable does not belong to one ticket. There is a single `FEE`, so the change cannot reach `a` and miss `b`."
+      },
+      {
+       "text": "`12 25`",
+       "feedback": "This applies the new fee to only one ticket. Both were created earlier, and both read the same class variable."
+      }
+     ],
+     "hint": "How many copies of `FEE` exist, and when does `total` read it?",
+     "explanation": "A class variable has one value, stored in the class and shared by all instances. When it is modified, the change takes effect for the entire class, including objects that already exist.",
+     "aside": "Writing `a.FEE = 5` would not change the class variable. It creates a new instance variable in `a` alone that hides the shared one, which is a good reason to always use the class name.",
+     "ref": "Section 10.2, \"Savings Accounts and Class Variables\" (pp. 284–286)"
+    },
+    {
+     "id": "where-does-it-live",
+     "concept": "Choosing class or instance variables",
+     "level": "evaluate",
+     "stem": "A gym app has a `Member` class. Each member has a name and a count of visits this month, and the gym allows every member at most 12 visits a month. Which design fits?",
+     "options": [
+      {
+       "text": "`MAX_VISITS` as a class variable; `name` and `visits` as instance variables.",
+       "feedback": "The limit is one fact shared by all members, while a name and a visit count belong to one person each.",
+       "correct": true
+      },
+      {
+       "text": "All three as instance variables, because each member's methods need all three values.",
+       "feedback": "Methods can read a class variable just as easily. With a copy in every object, changing the limit would mean updating every member."
+      },
+      {
+       "text": "`MAX_VISITS` and `visits` as class variables, because the two are compared with each other.",
+       "feedback": "With a single shared `visits`, one member's workout would use up everybody's allowance."
+      },
+      {
+       "text": "All three as class variables, because then every member object can see all of the values.",
+       "feedback": "Seeing the values is not the goal. A shared `name` would mean every member had the name set most recently."
+      }
+     ],
+     "hint": "For each value, ask: if it changes for one member, should it change for all of them?",
+     "explanation": "Use class variables for symbolic constants and for data held in common by all objects of a class. For data owned by individual objects, use instance variables.",
+     "ref": "Section 10.2, \"Savings Accounts and Class Variables\" (p. 286)"
+    },
+    {
+     "id": "none-means-success",
+     "concept": "Reading a method's return value",
+     "level": "analyze",
+     "stem": "What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Account(object):\n    def __init__(self, balance):\n        self.balance = balance\n\n    def withdraw(self, amount):\n        \"\"\"Returns None if successful, or an\n        error message if unsuccessful.\"\"\"\n        if amount < 0:\n            return \"Amount must be >= 0\"\n        elif self.balance < amount:\n            return \"Insufficient funds\"\n        else:\n            self.balance -= amount\n            return None\n\naccount = Account(100)\nif account.withdraw(500):\n    print(\"Paid\", account.balance)\nelse:\n    print(\"Refused\", account.balance)",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`Paid 100`",
+       "feedback": "The withdrawal fails and returns a non-empty string, which counts as true. The program announces a payment that never happened.",
+       "correct": true
+      },
+      {
+       "text": "`Refused 100`",
+       "feedback": "The balance is right, but follow the `if`. The failed withdrawal returns a message, and a non-empty string counts as true."
+      },
+      {
+       "text": "`Paid -400`",
+       "feedback": "The message is right, but the method returns before it reaches the subtraction, so the balance is unchanged."
+      },
+      {
+       "text": "`Refused -400`",
+       "feedback": "The amount is larger than the balance, so the `elif` branch returns first. Nothing is subtracted."
+      }
+     ],
+     "hint": "What exactly does `withdraw` return when it fails, and is that value true or false in an `if`?",
+     "explanation": "This interface returns `None` when all goes well and an error message when it does not, so \"something came back\" means trouble. Callers must follow the documented convention: store the result, then write `if message:` for the *error* case.",
+     "ref": "Section 10.2, the `withdraw` method (pp. 285–286)"
+    },
+    {
+     "id": "same-account",
+     "concept": "Getting an object from a collection",
+     "level": "apply",
+     "stem": "The dictionary plays the part of the bank's collection of accounts. What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Account(object):\n    def __init__(self, balance):\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n\naccounts = {\"Wilma/1001\": Account(4000)}\naccount = accounts.get(\"Wilma/1001\", None)\naccount.deposit(25)\nprint(account.balance, accounts[\"Wilma/1001\"].balance)",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`4025 4025`",
+       "feedback": "`get` returns a reference to the account stored in the dictionary, not a copy. The deposit changes that one object, and both expressions show it.",
+       "correct": true
+      },
+      {
+       "text": "`4025 4000`",
+       "feedback": "This assumes `get` hands out a copy. If it did, the bank would never learn about the deposit."
+      },
+      {
+       "text": "`4000 4000`",
+       "feedback": "`deposit` returns nothing useful, but it does change the object's `balance`. No reassignment is needed."
+      },
+      {
+       "text": "`4000 4025`",
+       "feedback": "The two expressions reach the same object, so they cannot show different balances."
+      }
+     ],
+     "hint": "How many `Account` objects exist after the call to `get`?",
+     "explanation": "A collection of objects stores references. When you retrieve an account and call a mutator on it, you change the very object the collection holds, so there is no need to put it back.",
+     "ref": "Section 10.2, \"Putting the Accounts into a Bank\" (pp. 286–288)"
+    },
+    {
+     "id": "save-without-name",
+     "concept": "Checking code against its description",
+     "level": "analyze",
+     "stem": "The chapter describes `save` with no argument as working like **Save** in a File menu: it should reuse the bank's current filename. The bank was loaded from `accounts.dat`, so `self.fileName` holds that name. What does `bank.save()` do in this code?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Bank(object):\n    # Other methods go here\n\n    def save(self, fileName = None):\n        if fileName:\n            self.fileName = fileName\n        else:\n            return\n        fileObj = open(self.fileName, \"wb\")\n        for account in self.accounts.values():\n            pickle.dump(account, fileObj)\n        fileObj.close()",
+      "verify": {
+       "expect": "output",
+       "output": "False True",
+       "program": "import os, pickle, tempfile\nclass Bank(object):\n    # Other methods go here\n    def __init__(self, fileName):\n        self.accounts = {\"a\": 1}\n        self.fileName = fileName\n\n    def save(self, fileName = None):\n        if fileName:\n            self.fileName = fileName\n        else:\n            return\n        fileObj = open(self.fileName, \"wb\")\n        for account in self.accounts.values():\n            pickle.dump(account, fileObj)\n        fileObj.close()\n\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, \"accounts.dat\")\n    bank = Bank(path)\n    bank.save()\n    first = os.path.exists(path)\n    bank.save(path)\n    print(first, os.path.exists(path))"
+      }
+     },
+     "options": [
+      {
+       "text": "It writes nothing: with no argument, the `else` branch returns at once.",
+       "feedback": "The `if` tests the parameter `fileName`, which is `None` here, so the method leaves before opening any file. The deposits made today are not saved.",
+       "correct": true
+      },
+      {
+       "text": "It saves to `accounts.dat`, because `self.fileName` still holds that name.",
+       "feedback": "That is the intention, but the code never looks at `self.fileName` in this case. It tests only the parameter."
+      },
+      {
+       "text": "It raises an error, because `open` is given `None` in place of a filename.",
+       "feedback": "`open` is never reached. The method returns two lines earlier, which is why the problem goes unnoticed."
+      },
+      {
+       "text": "It writes an empty file, because no accounts were passed as an argument.",
+       "feedback": "The accounts come from `self.accounts`, not from an argument. In this case, though, no file is opened at all."
+      }
+     ],
+     "hint": "Go through the first four lines of the body with the parameter equal to `None`.",
+     "explanation": "Reading code means tracing what it does, not what its description promises. To behave like Save, the method should return only when there is no name at all: change the `else:` to `elif not self.fileName:`. A failure this quiet is worse than a crash, because the user believes the data are safe.",
+     "ref": "Section 10.2, \"Using pickle for Permanent Storage of Objects\" (p. 289)"
+    },
+    {
+     "id": "load-until-eof",
+     "concept": "Loading objects until EOFError",
+     "level": "apply",
+     "stem": "`fileObj` is open on a file that holds exactly three pickled accounts, and `accounts` starts as an empty list. What does this code print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "calls = 0\nwhile True:\n    try:\n        calls += 1\n        account = pickle.load(fileObj)\n        accounts.append(account)\n    except EOFError:\n        fileObj.close()\n        break\nprint(calls, len(accounts))",
+      "verify": {
+       "expect": "output",
+       "program": "import io, pickle\nfileObj = io.BytesIO(pickle.dumps(1) + pickle.dumps(2) + pickle.dumps(3))\naccounts = []\ncalls = 0\nwhile True:\n    try:\n        calls += 1\n        account = pickle.load(fileObj)\n        accounts.append(account)\n    except EOFError:\n        fileObj.close()\n        break\nprint(calls, len(accounts))"
+      }
+     },
+     "options": [
+      {
+       "text": "`4 3`",
+       "feedback": "Three calls return an account. The fourth finds the end of the file and raises `EOFError`, so nothing is appended that time.",
+       "correct": true
+      },
+      {
+       "text": "`3 3`",
+       "feedback": "This expects the loop to know that the third account is the last. `pickle.load` reveals the end only when it is called once more."
+      },
+      {
+       "text": "`4 4`",
+       "feedback": "The fourth attempt does happen, but it raises an exception before anything is stored, and control jumps past the `append`."
+      },
+      {
+       "text": "`3 2`",
+       "feedback": "This loses the last account. The exception comes after all three have been loaded and stored."
+      }
+     ],
+     "hint": "How does the loop find out that there is nothing left to load?",
+     "explanation": "There is no visible sign that a pickle file is about to end, so the loop keeps loading until `pickle.load` raises `EOFError`. When an exception occurs, the rest of the `try` clause is skipped and the matching `except` clause runs, which here ends the loop.",
+     "aside": "Python's documentation carries a prominent warning about `pickle`: load only files you trust. A pickle file can be crafted to run any code the moment it is loaded.",
+     "ref": "Section 10.2, \"Input of Objects and the try-except Statement\" (pp. 289–290)"
+    }
+   ]
+  },
+  {
+   "id": "10.2c-cards-decks-and-model-view",
+   "title": "Cards, decks and model/view",
+   "subtitle": "Cooperating classes, showing objects inside a list, and separating data from its display",
+   "source": "Ch. 10, section 10.2 and Case Study 10-2 (pp. 290–298)",
+   "intro": "The same bank must work behind an ATM window today and a phone app next year. Four questions on classes that cooperate, and on deciding which class should do what.",
+   "takeaways": [
+    "A class like `Deck` hides a plain list behind the few operations that make sense for a deck. Its users shuffle, deal and ask for the length without knowing how the cards are stored.",
+    "The *model* manages the data and enforces its rules; the *view* handles input and output. A model that returns its results, and never prints them, can serve any view."
+   ],
+   "questions": [
+    {
+     "id": "deal-order",
+     "concept": "Building and dealing a deck",
+     "level": "apply",
+     "stem": "This is a tiny deck with two suits and three ranks, still in the order the constructor gave it. What does the program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Deck(object):\n    def __init__(self):\n        self.cards = []\n        for suit in (\"S\", \"H\"):\n            for rank in (1, 2, 3):\n                self.cards.append(str(rank) + suit)\n\n    def deal(self):\n        return self.cards.pop(0)\n\n    def __len__(self):\n        return len(self.cards)\n\ndeck = Deck()\ndeck.deal()\nprint(deck.deal(), len(deck))",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`2S 4`",
+       "feedback": "The inner loop runs through all ranks of `S` first, so the list starts `1S`, `2S`. `pop(0)` removes from the front, and two cards are gone from six.",
+       "correct": true
+      },
+      {
+       "text": "`1H 4`",
+       "feedback": "This order would come from having the ranks in the outer loop. Here the suit changes only after all of its ranks are used."
+      },
+      {
+       "text": "`2H 4`",
+       "feedback": "This deals from the end of the list, as `pop()` would. `pop(0)` takes the item at position 0."
+      },
+      {
+       "text": "`2S 5`",
+       "feedback": "The card is right, but both calls to `deal` remove a card. The first result is discarded, not returned to the deck."
+      }
+     ],
+     "hint": "Write out the list after the two loops. Which end does `pop(0)` take from?",
+     "explanation": "With nested loops, the inner variable runs through all its values for each value of the outer one, so the deck is ordered by suit and then by rank. `deal` is a mutator that also returns a value: it hands over the top card and removes it from the deck.",
+     "aside": "A real 52-card deck has more possible orders than there are atoms on Earth: 52! is about 8 × 10⁶⁷. A well-shuffled deck is almost certainly in an order no one has ever seen.",
+     "ref": "Section 10.2, \"Playing Cards\" (pp. 291–292)"
+    },
+    {
+     "id": "list-of-cards",
+     "concept": "__str__ and __repr__",
+     "level": "analyze",
+     "stem": "`print(hand[0])` shows `3 of Spades`, but `print(hand)` shows `[<__main__.Card object at 0x...>, ...]`. Which change makes the whole list readable?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Card(object):\n    def __init__(self, rank, suit):\n        self.rank = rank\n        self.suit = suit\n\n    def __str__(self):\n        return str(self.rank) + \" of \" + self.suit\n\nhand = [Card(3, \"Spades\"), Card(9, \"Hearts\")]\nprint(hand[0])\nprint(hand)",
+      "verify": {
+       "expect": "runs"
+      }
+     },
+     "options": [
+      {
+       "text": "Add a `__repr__` that returns `str(self)`, because a list shows its items with `repr`.",
+       "feedback": "`print` calls `str` on the list, but the list then asks each item for its `repr`. Giving `Card` a `__repr__` supplies readable text there.",
+       "correct": true
+      },
+      {
+       "text": "Write `print(str(hand))`, because `print` does not convert its argument to a string by itself.",
+       "feedback": "`print` already calls `str` on its argument, so this produces the same output. The angle brackets come from the items inside."
+      },
+      {
+       "text": "Make `__str__` print the card and return nothing, so that each card appears as the list is shown.",
+       "feedback": "The list never calls `__str__` on its items, so this helps nothing, and it breaks `print(hand[0])`, which needs a returned string."
+      },
+      {
+       "text": "Add a `__len__` to `Card`, because `print` has to know how many cards it is going to show.",
+       "feedback": "The list knows its own length. What is missing is a readable form for each card within it."
+      }
+     ],
+     "hint": "You see the same angle brackets when you type a variable's name at the shell prompt. Which method fixes that?",
+     "explanation": "`__str__` is used when an object itself is printed or passed to `str`. `__repr__` is used when the shell displays a value and when a list displays its items. A class whose objects end up in lists benefits from having both.",
+     "ref": "Section 10.2, \"The __repr__ Method for Printing an Object in IDLE\" (pp. 283–284) and \"Playing Cards\" (pp. 290–291)"
+    },
+    {
+     "id": "where-the-rule-goes",
+     "concept": "Rules belong to the model",
+     "level": "apply",
+     "stem": "The bank adds a rule: no single withdrawal may exceed $300. `ATM` is the window class and `SavingsAccount` holds the balance. Where should the check go?",
+     "options": [
+      {
+       "text": "In the account's `withdraw`, which returns an error message for the view to show.",
+       "feedback": "The account already checks for sufficient funds in the same place. Any view that uses the account then gets the rule for free.",
+       "correct": true
+      },
+      {
+       "text": "In `ATM.withdraw`, because that is the first method to receive the amount the user typed.",
+       "feedback": "The rule would hold only in this window. A phone app or terminal version could still withdraw any amount."
+      },
+      {
+       "text": "In both `ATM.withdraw` and `SavingsAccount.withdraw`, so that each one can catch the other's errors.",
+       "feedback": "Two copies of a rule must be changed together, and sooner or later one is forgotten. One place is enough if every request passes through it."
+      },
+      {
+       "text": "In `main`, because it creates the bank and the window and so controls everything that they do.",
+       "feedback": "`main` connects the two objects and starts the event loop. It is not involved when a withdrawal takes place."
+      }
+     ],
+     "hint": "Imagine that a second program uses the same accounts through a different interface.",
+     "explanation": "In the model/view pattern, the logic of a withdrawal and the checks on it are the responsibility of the model. The view collects the amount, passes it on and displays whatever message comes back.",
+     "ref": "Case Study 10-2, \"Analysis\" (p. 294) and \"Implementation\" (p. 298)"
+    },
+    {
+     "id": "print-in-the-model",
+     "concept": "Why a model should not print",
+     "level": "analyze",
+     "stem": "A student changes the model: when funds are short, `SavingsAccount.withdraw` now runs `print(\"Insufficient funds\")` and returns `None`. The `ATM` window's code stays the same. What does a customer see after asking for too much money?",
+     "options": [
+      {
+       "text": "\"Withdrawal successful!\", because the view receives no error message.",
+       "feedback": "The view treats a returned message as failure and `None` as success. The real message went to the terminal, where no customer will look.",
+       "correct": true
+      },
+      {
+       "text": "\"Insufficient funds\", because `print` sends its text to the window that is open.",
+       "feedback": "`print` writes to the terminal. Text reaches the window only when the view puts it into one of its own components."
+      },
+      {
+       "text": "An error dialog, because a method that is called from a window cannot use `print`.",
+       "feedback": "`print` works in any program. The trouble is subtler: nothing fails, and the screen tells the customer something false."
+      },
+      {
+       "text": "No change in the window, because the view updates only after a successful withdrawal.",
+       "feedback": "The view always sets its status field after the call. Which text it picks depends on the returned value."
+      }
+     ],
+     "hint": "`ATM.withdraw` runs `if message:` on the value returned by the account. What is that value now?",
+     "explanation": "The model and the view communicate through arguments and return values. A model that prints assumes there is a terminal and leaves the view uninformed; a model that returns its message works with any view.",
+     "ref": "Case Study 10-2, the `withdraw` method (p. 298)"
+    }
+   ]
+  },
+  {
+   "id": "10.3-two-dimensional-grid",
+   "title": "The two-dimensional grid",
+   "subtitle": "Rows and columns, a list of lists, the subscript operator, searching, and a block cipher",
+   "source": "Ch. 10, section 10.3 and Case Study 10-3 (pp. 298–305)",
+   "intro": "Change one square of a game board and an entire column changes with it. Six questions on building a grid out of lists, on what `[][]` really does, and on using a grid to scramble a message.",
+   "takeaways": [
+    "`grid[row][column]` is two steps: the grid's `__getitem__` returns a row, which is an ordinary list, and that list handles the second subscript.",
+    "A grid needs a *separate* list for each row. Appending the same list several times gives several references to one row.",
+    "A search that may fail returns `None`, so a caller that unpacks the result into `(row, column)` must be sure the item is there or test for `None` first."
+   ],
+   "questions": [
+    {
+     "id": "last-position",
+     "concept": "Rows, columns and valid indexes",
+     "level": "apply",
+     "stem": "After `h = grid.getHeight()` and `w = grid.getWidth()`, which expression gives the item in the bottom-right corner of *any* `Grid` object?",
+     "options": [
+      {
+       "text": "`grid[h - 1][w - 1]`",
+       "feedback": "The height counts rows and the width counts columns. Numbering starts at 0, so the last of each is one less than the count.",
+       "correct": true
+      },
+      {
+       "text": "`grid[w - 1][h - 1]`",
+       "feedback": "This puts the column first, like x and y on a graph. It appears to work on a square grid and fails on others."
+      },
+      {
+       "text": "`grid[h][w]`",
+       "feedback": "These are counts, not positions. A grid with 3 rows has rows 0, 1 and 2, so row 3 does not exist."
+      },
+      {
+       "text": "`grid[h - 1, w - 1]`",
+       "feedback": "The numbers are right, but one pair of brackets sends a single tuple to `__getitem__`, and a list cannot use a tuple as an index."
+      }
+     ],
+     "hint": "Test each expression on a grid with 3 rows and 4 columns.",
+     "explanation": "A grid is addressed by row first and then by column, both starting at 0. The height is the number of rows and the width is the number of columns, so the last valid indexes are one less than each.",
+     "ref": "Section 10.3, \"The Interface of the Grid Class\" (pp. 298–299)"
+    },
+    {
+     "id": "assign-through-getitem",
+     "concept": "How grid[1][2] = 5 works",
+     "level": "analyze",
+     "stem": "`Grid` defines `__getitem__` and has no method for storing an item. Even so, `grid[1][2] = 5` works. Why?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "def __getitem__(self, index):\n    return self.data[index]",
+      "verify": {
+       "expect": "output",
+       "output": "5 True",
+       "program": "class Grid(object):\n    def __init__(self, rows, columns, fillValue = None):\n        self.data = [[fillValue] * columns for r in range(rows)]\n    def __getitem__(self, index):\n        return self.data[index]\n\ngrid = Grid(3, 4, 0)\ngrid[1][2] = 5\ntry:\n    grid[1] = [0, 0, 0]\n    failed = False\nexcept TypeError:\n    failed = True\nprint(grid[1][2], failed)"
+      }
+     },
+     "options": [
+      {
+       "text": "`grid[1]` returns the row's own list, and that list carries out `[2] = 5`.",
+       "feedback": "`Grid` only has to hand over the row. Replacing an item is something every Python list can already do.",
+       "correct": true
+      },
+      {
+       "text": "`__getitem__` receives both 1 and 2, and then replaces the item at that place.",
+       "feedback": "The method has one parameter besides `self`. It receives the row number and never sees the 2 or the 5."
+      },
+      {
+       "text": "Python adds a method for storing items to any class that has `__getitem__`.",
+       "feedback": "Python adds nothing of the kind. Replacing a whole row with `grid[1] = [0, 0, 0]` would raise a `TypeError` for this class."
+      },
+      {
+       "text": "`grid[1]` returns a copy of the row, which Python writes back when it is done.",
+       "feedback": "No copy is made. `__getitem__` returns a reference to the list inside the grid, which is why the change is visible later."
+      }
+     ],
+     "hint": "Split the statement in two: `row = grid[1]`, then `row[2] = 5`. Which object handles each step?",
+     "explanation": "The first subscript is a call to the grid's `__getitem__`, which returns a reference to a list. The second subscript is applied to that list, both for reading an item and for replacing it.",
+     "aside": "To support `grid[1] = something`, a class defines `__setitem__`. The NumPy library goes further and accepts `grid[1, 2]`: its method receives the pair as one tuple.",
+     "ref": "Section 10.3, \"Subscript and Search\" (p. 301)"
+    },
+    {
+     "id": "one-row-many-times",
+     "concept": "Separate lists for separate rows",
+     "level": "analyze",
+     "stem": "To save a line, a student creates `dataInRow` *before* the outer loop rather than inside it. What does the program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "dataInRow = []\nfor column in range(3):\n    dataInRow.append(0)\n\ndata = []\nfor row in range(2):\n    data.append(dataInRow)\n\ndata[0][1] = 5\nprint(data)",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`[[0, 5, 0], [0, 5, 0]]`",
+       "feedback": "The program creates one row list and appends it twice. Both positions of `data` refer to it, so the change shows in both.",
+       "correct": true
+      },
+      {
+       "text": "`[[0, 5, 0], [0, 0, 0]]`",
+       "feedback": "This is the intended result, and the `Grid` constructor gets it by creating a new list each time around the outer loop."
+      },
+      {
+       "text": "`[[5, 5, 5], [0, 0, 0]]`",
+       "feedback": "The numbers inside the row are separate items, so changing one does not affect its neighbors. It is the rows that are not separate."
+      },
+      {
+       "text": "`[[0, 0, 0], [0, 5, 0]]`",
+       "feedback": "`data[0]` names the first row. The question is whether the second row is really a different list."
+      }
+     ],
+     "hint": "How many times does the program run `dataInRow = []`?",
+     "explanation": "`append` stores a reference to the list, not a copy. To get independent rows, create a new list for each one, which is why the `Grid` constructor sets `dataInRow = []` inside the outer loop.",
+     "aside": "The popular shortcut `[[0] * 3] * 2` has the same flaw. `[[0] * 3 for row in range(2)]` is safe, because it builds a new inner list each time.",
+     "ref": "Section 10.3, \"The Implementation of the Grid Class: Instance Variables for the Data\" (p. 300)"
+    },
+    {
+     "id": "which-match",
+     "concept": "The order of a grid search",
+     "level": "apply",
+     "stem": "The value 7 appears twice in this grid. What does the program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "def find(grid, value):\n    for row in range(len(grid)):\n        for column in range(len(grid[0])):\n            if grid[row][column] == value:\n                return (row, column)\n    return None\n\nnumbers = [[4, 1, 7],\n           [7, 3, 9]]\nprint(find(numbers, 7))",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`(0, 2)`",
+       "feedback": "The search finishes row 0 before it moves to row 1, and `return` ends it at the first match.",
+       "correct": true
+      },
+      {
+       "text": "`(1, 0)`",
+       "feedback": "This searches column by column. In the code, the row loop is on the outside, so all of row 0 is examined first."
+      },
+      {
+       "text": "`(2, 0)`",
+       "feedback": "This is the right item with its coordinates reversed. The method returns the row first and then the column."
+      },
+      {
+       "text": "`[(0, 2), (1, 0)]`",
+       "feedback": "Collecting every match would need a list that grows during the loops. `return` leaves the method at the first match."
+      }
+     ],
+     "hint": "List the positions in the order in which the loops visit them.",
+     "explanation": "The usual grid traversal has the rows in the outer loop and the columns in the inner loop. A search built on it returns the first match in that order, and returns `None` only after both loops have finished.",
+     "ref": "Section 10.3, \"Subscript and Search\" (p. 301)"
+    },
+    {
+     "id": "encrypt-a-pair",
+     "concept": "The rectangle rule of the block cipher",
+     "level": "apply",
+     "stem": "The matrix holds `A B C` in row 0 and `D E F` in row 1. What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "def encryptPair(plainText, i, matrix):\n    (row1, col1) = matrix.find(plainText[i])\n    (row2, col2) = matrix.find(plainText[i + 1])\n    if row1 == row2 or col1 == col2:\n        return plainText[i + 1] + plainText[i]\n    else:\n        ch1 = matrix[row2][col1]\n        ch2 = matrix[row1][col2]\n        return ch1 + ch2\n\nprint(encryptPair(\"AF\", 0, matrix))",
+      "verify": {
+       "expect": "output",
+       "program": "class Grid(object):\n    def __init__(self, data):\n        self.data = data\n    def __getitem__(self, index):\n        return self.data[index]\n    def find(self, value):\n        for r in range(len(self.data)):\n            for c in range(len(self.data[0])):\n                if self[r][c] == value:\n                    return (r, c)\n        return None\n\nmatrix = Grid([list(\"ABC\"), list(\"DEF\")])\n\ndef encryptPair(plainText, i, matrix):\n    (row1, col1) = matrix.find(plainText[i])\n    (row2, col2) = matrix.find(plainText[i + 1])\n    if row1 == row2 or col1 == col2:\n        return plainText[i + 1] + plainText[i]\n    else:\n        ch1 = matrix[row2][col1]\n        ch2 = matrix[row1][col2]\n        return ch1 + ch2\n\nprint(encryptPair(\"AF\", 0, matrix))\nassert encryptPair(\"DC\", 0, matrix) == \"AF\""
+      }
+     },
+     "options": [
+      {
+       "text": "`DC`",
+       "feedback": "`A` is at (0, 0) and `F` at (1, 2). The other corners are (1, 0), which holds `D`, and (0, 2), which holds `C`, in that order.",
+       "correct": true
+      },
+      {
+       "text": "`CD`",
+       "feedback": "These are the right corners in the wrong order. `ch1` uses the second character's row with the first character's column."
+      },
+      {
+       "text": "`FA`",
+       "feedback": "Swapping the two characters is the rule for a pair in the same row or column. These two share neither."
+      },
+      {
+       "text": "`DF`",
+       "feedback": "Only one of the two corners is new here. Each result character must come from a corner that the plaintext does not use."
+      }
+     ],
+     "hint": "Write down the row and column of each letter, then put them into the two subscripts.",
+     "explanation": "Two characters in different rows and columns mark opposite corners of a rectangle, and the cipher replaces them with the other two corners. Applying the same rule to the result leads back to the original pair, which is why `decrypt` can simply call `encrypt`.",
+     "aside": "The rectangle rule has a long history. Charles Wheatstone devised the Playfair cipher in 1854, and it also encrypts letters in pairs using the corners of a rectangle in a grid.",
+     "ref": "Case Study 10-3, \"Design and Implementation\" (pp. 304–305)"
+    },
+    {
+     "id": "not-in-the-matrix",
+     "concept": "A search that finds nothing",
+     "level": "analyze",
+     "stem": "The cipher's matrix holds the characters with codes 32 to 127. A user encrypts a two-line message, and this line of `encryptPair` stops with a `TypeError` when it reaches the newline character. What went wrong?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "(row1, col1) = matrix.find(plainText[i])",
+      "verify": {
+       "expect": "runtime_error",
+       "error_contains": [
+        "TypeError",
+        "NoneType"
+       ],
+       "program": "class Grid(object):\n    def __init__(self, data):\n        self.data = data\n    def find(self, value):\n        for r in range(len(self.data)):\n            for c in range(len(self.data[0])):\n                if self.data[r][c] == value:\n                    return (r, c)\n        return None\n\nchars = [chr(n) for n in range(32, 128)]\nmatrix = Grid([chars[k * 12:(k + 1) * 12] for k in range(8)])\nplainText = \"a\\nb\"\ni = 1\n(row1, col1) = matrix.find(plainText[i])"
+      }
+     },
+     "options": [
+      {
+       "text": "`find` returned `None`, which cannot be unpacked into two variables.",
+       "feedback": "The newline has code 10, so it is not in the matrix. `find` reports that with `None`, and the assignment expects a pair.",
+       "correct": true
+      },
+      {
+       "text": "`find` returned `(-1, -1)`, which is not a valid position in the matrix.",
+       "feedback": "Some search operations use -1 to mean \"not found\", as the string method `find` does. This one is defined to return `None`."
+      },
+      {
+       "text": "`find` raised the error itself, because it can search only for letters.",
+       "feedback": "The method compares items with `==`, which works for any value. It finished normally and returned a result."
+      },
+      {
+       "text": "`plainText[i]` failed, because a string cannot contain a newline character.",
+       "feedback": "Strings can contain newlines, and indexing one works as usual. The character was passed to `find` without trouble."
+      }
+     ],
+     "hint": "What does the interface of `Grid` promise when the value is not found?",
+     "explanation": "A method that returns `None` to mean \"not found\" hands its caller a duty: test the result before using it, or guarantee that the item is there. The chapter suggests the second way, a matrix that includes all 128 ASCII characters.",
+     "ref": "Section 10.3, Table 10-10 (p. 299) and Case Study 10-3 (p. 305)"
+    }
+   ]
+  },
+  {
+   "id": "10.4a-inheritance",
+   "title": "Inheritance: extending a class",
+   "subtitle": "When a subclass makes sense, calling the parent's constructor, and overriding a method",
+   "source": "Ch. 10, section 10.4 (pp. 305–311)",
+   "intro": "The bank wants an account that is exactly like the old one, except that it allows three withdrawals a month. Five questions on getting everything else for free, and on the two lines students most often get wrong.",
+   "takeaways": [
+    "Use a subclass when every object of the new class *is* also an object of the old one, with something added or changed. If one object merely contains or uses another, keep the other in an instance variable.",
+    "Each class initializes its own instance variables, so a subclass constructor calls the parent's constructor explicitly: `Parent.__init__(self, ...)`.",
+    "An overriding method can reuse the version it replaces by naming the parent class: `Parent.method(self, ...)`. Calling `self.method(...)` there would call the override itself."
+   ],
+   "questions": [
+    {
+     "id": "which-is-a",
+     "concept": "Recognizing an inheritance relationship",
+     "level": "evaluate",
+     "stem": "You are designing classes for a library program. Which pair is a good use of inheritance?",
+     "options": [
+      {
+       "text": "`AudioBook` extends `Book`: it is a book that also has a narrator and a running time.",
+       "feedback": "An audiobook has everything a book has, plus extra attributes. That is the pattern of inheriting and extending.",
+       "correct": true
+      },
+      {
+       "text": "`Library` extends `Book`: it needs to get at the title and author of every book it owns.",
+       "feedback": "A library is not a book. It contains many books, so it should keep them in an instance variable such as a list."
+      },
+      {
+       "text": "`Book` extends `Author`: every book has an author, whose name must appear with the title.",
+       "feedback": "Having an author is not the same as being one. The author's name or object belongs in an instance variable of the book."
+      },
+      {
+       "text": "`Page` extends `Book`: each page is part of a book and should share its title and author.",
+       "feedback": "A page is a part of a book. As a subclass, every page would also inherit abilities that only a whole book should have."
+      }
+     ],
+     "hint": "Read each one aloud as \"every ... is a ...\". Which sentence is true?",
+     "explanation": "Classes lower in a hierarchy inherit the attributes and behavior of the classes above and extend them, as a mammal is a living thing with more features. \"Has a\" and \"is part of\" call for instance variables, not for a subclass.",
+     "ref": "Section 10.4, \"Inheritance Hierarchies and Modeling\" (pp. 305–306)"
+    },
+    {
+     "id": "no-parent-constructor",
+     "concept": "The parent class's constructor",
+     "level": "analyze",
+     "stem": "What happens when the last line runs?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Account(object):\n    def __init__(self, name, balance):\n        self.name = name\n        self.balance = balance\n\n    def getBalance(self):\n        return self.balance\n\nclass LimitedAccount(Account):\n    def __init__(self, name, balance):\n        self.counter = 0\n\naccount = LimitedAccount(\"Ken\", 500)\nprint(account.getBalance())",
+      "verify": {
+       "expect": "runtime_error",
+       "error_contains": [
+        "AttributeError",
+        "balance"
+       ]
+      }
+     },
+     "options": [
+      {
+       "text": "An `AttributeError`: this object has no `balance`.",
+       "feedback": "The new `__init__` overrides the parent's, and nothing calls the parent's version. `self.balance` was therefore never created.",
+       "correct": true
+      },
+      {
+       "text": "It prints `500`, the balance passed to the constructor.",
+       "feedback": "The 500 did arrive as a parameter, but no statement stored it. Python does not run the parent's constructor for you once the subclass defines its own."
+      },
+      {
+       "text": "It prints `0`, the starting value of an inherited number.",
+       "feedback": "Python has no automatic starting value for instance variables. Until something is assigned to it, the variable does not exist."
+      },
+      {
+       "text": "An `AttributeError`: this object has no `getBalance`.",
+       "feedback": "The method is inherited and is found in `Account`. It begins to run, and only then does something turn out to be missing."
+      }
+     ],
+     "hint": "Which statements ran while `account` was being created? Which instance variables did they set?",
+     "explanation": "A subclass that defines `__init__` replaces the inherited one. The rule of thumb is that each class initializes its own instance variables, so the subclass should first run `Account.__init__(self, name, balance)` and then set `self.counter`.",
+     "aside": "Languages differ here. In Java and C#, a parent constructor always runs before the subclass's own code. Python leaves the call to you.",
+     "ref": "Section 10.4, \"Example 1: A Restricted Savings Account\" (pp. 306–308)"
+    },
+    {
+     "id": "override-calls-itself",
+     "concept": "Reusing the overridden method",
+     "level": "analyze",
+     "stem": "The override should count the withdrawal and let the parent class do the rest. What happens when the last line runs?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Account(object):\n    def __init__(self, balance):\n        self.balance = balance\n        self.counter = 0\n\n    def withdraw(self, amount):\n        self.balance -= amount\n\nclass CountingAccount(Account):\n    def withdraw(self, amount):\n        self.counter += 1\n        self.withdraw(amount)\n\naccount = CountingAccount(100)\naccount.withdraw(10)",
+      "verify": {
+       "expect": "runtime_error",
+       "error_contains": [
+        "RecursionError"
+       ]
+      }
+     },
+     "options": [
+      {
+       "text": "`withdraw` keeps calling itself until Python raises a `RecursionError`.",
+       "feedback": "`self` is a `CountingAccount`, so `self.withdraw` is this very method. It never gets to the version in `Account`.",
+       "correct": true
+      },
+      {
+       "text": "The parent's `withdraw` runs, since a method cannot call itself by name.",
+       "feedback": "A method can call itself, and `self.withdraw` does just that. To reach the parent's version, the call must name the parent class."
+      },
+      {
+       "text": "The balance becomes 80, since both versions of `withdraw` run in turn.",
+       "feedback": "The version in `Account`, the only one that changes the balance, is never reached."
+      },
+      {
+       "text": "Python raises a `TypeError`, since `self` is missing from the arguments.",
+       "feedback": "With the form `self.withdraw(amount)`, Python supplies `self`. It has to be written out only when the call starts with a class name."
+      }
+     ],
+     "hint": "Python looks for `withdraw` starting in the class of `self`. Which class is that?",
+     "explanation": "Inside an override, the parent's version is called by naming its class and passing `self` explicitly: `Account.withdraw(self, amount)`. A call through `self` always starts the search in the object's own class.",
+     "aside": "You will often see `super().withdraw(amount)` in other people's code. It also reaches the parent's version, without naming the class or passing `self`.",
+     "ref": "Section 10.4, \"Example 1: A Restricted Savings Account\" (p. 308)"
+    },
+    {
+     "id": "which-withdrawals-count",
+     "concept": "Tracing an overriding method",
+     "level": "apply",
+     "stem": "`Account.withdraw` returns `None` if it succeeds and an error message if the funds are insufficient. What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class RestrictedAccount(Account):\n    MAX = 3\n\n    def __init__(self, balance):\n        Account.__init__(self, balance)\n        self.counter = 0\n\n    def withdraw(self, amount):\n        if self.counter == RestrictedAccount.MAX:\n            return \"No more withdrawals this month\"\n        message = Account.withdraw(self, amount)\n        if message == None:\n            self.counter += 1\n        return message\n\naccount = RestrictedAccount(100)\nfor amount in (500, 50, 20, 10, 5):\n    account.withdraw(amount)\nprint(account.balance)",
+      "verify": {
+       "expect": "output",
+       "program": "class Account(object):\n    def __init__(self, balance):\n        self.balance = balance\n\n    def withdraw(self, amount):\n        if self.balance < amount:\n            return \"Insufficient funds\"\n        self.balance -= amount\n        return None\n\nclass RestrictedAccount(Account):\n    MAX = 3\n\n    def __init__(self, balance):\n        Account.__init__(self, balance)\n        self.counter = 0\n\n    def withdraw(self, amount):\n        if self.counter == RestrictedAccount.MAX:\n            return \"No more withdrawals this month\"\n        message = Account.withdraw(self, amount)\n        if message == None:\n            self.counter += 1\n        return message\n\naccount = RestrictedAccount(100)\nfor amount in (500, 50, 20, 10, 5):\n    account.withdraw(amount)\nprint(account.balance)"
+      }
+     },
+     "options": [
+      {
+       "text": "`20`",
+       "feedback": "The 500 is refused by the parent and not counted. Then 50, 20 and 10 succeed, which makes three, so the final 5 is refused.",
+       "correct": true
+      },
+      {
+       "text": "`30`",
+       "feedback": "This counts the failed attempt for 500 as one of the three. The counter goes up only when `message` is `None`."
+      },
+      {
+       "text": "`15`",
+       "feedback": "This lets the last withdrawal through. By then the counter has reached 3, so the method returns before calling the parent."
+      },
+      {
+       "text": "`100`",
+       "feedback": "A refused withdrawal has no lasting effect. The later amounts are within the balance and are processed normally."
+      }
+     ],
+     "hint": "Keep two columns, the balance and the counter, and update them after each call.",
+     "explanation": "The override adds a rule around the inherited behavior: it checks the limit, lets the parent class do the real withdrawal, and uses the returned value to decide whether the attempt counts.",
+     "ref": "Section 10.4, \"Example 1: A Restricted Savings Account\" (pp. 306–308)"
+    },
+    {
+     "id": "fix-in-one-place",
+     "concept": "What a subclass gets for free",
+     "level": "understand",
+     "stem": "A bug is fixed in `SavingsAccount.deposit`. `RestrictedSavingsAccount` extends that class and defines only `__init__`, `withdraw` and `resetCounter`. What must be changed in the subclass so that its deposits are correct too?",
+     "options": [
+      {
+       "text": "Nothing: a deposit there already runs the corrected method of the parent.",
+       "feedback": "The subclass has no `deposit` of its own, so Python finds the one in `SavingsAccount`, which is now the fixed version.",
+       "correct": true
+      },
+      {
+       "text": "Its own copy of `deposit`, which was made when the subclass was defined.",
+       "feedback": "Inheriting does not copy code. The method exists once, in the parent, and is looked up there when it is called."
+      },
+      {
+       "text": "Its constructor, which must call the new `deposit` for each new account.",
+       "feedback": "The constructor sets up instance variables. It has no part in choosing which `deposit` runs later."
+      },
+      {
+       "text": "Its `withdraw`, because overriding one method cuts off all of the others.",
+       "feedback": "Overriding is done method by method. Replacing `withdraw` leaves every other inherited method available."
+      }
+     ],
+     "hint": "When a restricted account receives a `deposit` call, where does Python find the method?",
+     "explanation": "Inherited methods are shared, not copied: when a class lacks a method, Python looks in its parent class. One definition serves the whole hierarchy, so one correction reaches every subclass that has not overridden the method.",
+     "ref": "Section 10.4, \"Inheritance Hierarchies and Modeling\" and \"Example 1\" (pp. 306–307)"
+    }
+   ]
+  },
+  {
+   "id": "10.4b-polymorphism-styles-and-preconditions",
+   "title": "Polymorphism, programming styles and preconditions",
+   "subtitle": "Encapsulation in Python, methods with many versions, choosing a style, and raising useful errors",
+   "source": "Ch. 10, section 10.4 and Fail-Safe Programming (pp. 305, 312–315)",
+   "intro": "One loop prints every shape in a drawing without ever asking what kind of shape it has. Six questions on how that works, on when classes are worth the trouble, and on refusing bad arguments before they do damage.",
+   "takeaways": [
+    "In a polymorphic call, the object decides: Python starts looking for the method in the object's own class, even when the call is made from inside an inherited method.",
+    "Object-oriented programming controls complexity by making each object responsible for its own data. That pays off in large programs with changing state; a short script may be clearer without classes.",
+    "State a method's preconditions in its docstring and check them before doing anything else. An `if` that doesn't match the docstring lets bad data through silently."
+   ],
+   "questions": [
+    {
+     "id": "no-lock-on-the-door",
+     "concept": "Data encapsulation in Python",
+     "level": "understand",
+     "stem": "`withdraw` protects the balance. What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Account(object):\n    def __init__(self, balance):\n        self.balance = balance\n\n    def withdraw(self, amount):\n        if self.balance < amount:\n            return \"Insufficient funds\"\n        self.balance -= amount\n        return None\n\naccount = Account(100)\naccount.balance -= 500\nprint(account.balance)",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`-400`",
+       "feedback": "The last assignment changes the instance variable directly, so the test in `withdraw` never runs. Python allows this.",
+       "correct": true
+      },
+      {
+       "text": "`100`",
+       "feedback": "This assumes Python guards the balance against outside code. Its syntax does not enforce encapsulation."
+      },
+      {
+       "text": "`AttributeError`",
+       "feedback": "Python has no private instance variables of the kind found in Java or C#. Code outside the class can use `account.balance`."
+      },
+      {
+       "text": "`Insufficient funds`",
+       "feedback": "That text is returned by `withdraw`, and this code goes around the method. Nothing checks the assignment."
+      }
+     ],
+     "hint": "Is `withdraw` called anywhere in this program?",
+     "explanation": "Data encapsulation means that users change an object's state only through its methods. In Python it is a discipline, not a rule the language enforces: going around the methods also goes around every check they contain.",
+     "aside": "Python programmers signal \"please don't touch\" with a leading underscore, as in `self._balance`. The language does nothing about it, but other programmers know what it means.",
+     "ref": "Section 10.4, introduction (p. 305)"
+    },
+    {
+     "id": "object-decides",
+     "concept": "Which version of a method runs",
+     "level": "analyze",
+     "stem": "`describe` is defined only in `Player`. What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Player(object):\n    def __init__(self, cards):\n        self.cards = cards\n\n    def show(self):\n        return str(self.cards)\n\n    def describe(self):\n        return \"Hand: \" + self.show()\n\nclass Dealer(Player):\n    def show(self):\n        return str(self.cards[0])\n\ndealer = Dealer([5, 10])\nprint(dealer.describe())",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`Hand: 5`",
+       "feedback": "`describe` is inherited, but `self` is a `Dealer`. The search for `show` therefore starts in `Dealer`, which has its own version.",
+       "correct": true
+      },
+      {
+       "text": "`Hand: [5, 10]`",
+       "feedback": "This picks the `show` that sits next to `describe` in the file. Python picks by the class of the object, not by where the call is written."
+      },
+      {
+       "text": "`Hand: [5, 10] 5`",
+       "feedback": "Only one version runs per call. An override replaces the parent's method; the two are not combined."
+      },
+      {
+       "text": "`5`",
+       "feedback": "`Dealer` overrides `show`, not `describe`. The inherited `describe` still runs and adds the label."
+      }
+     ],
+     "hint": "Inside `describe`, what kind of object is `self` this time?",
+     "explanation": "Polymorphic methods have the same header but different definitions in different classes. Python chooses at the moment of the call, starting from the object's class, so a parent's method can end up using behavior that a subclass has redefined.",
+     "ref": "Section 10.4, \"Example 2\" (p. 310) and \"Polymorphic Methods\" (p. 312)"
+    },
+    {
+     "id": "replace-the-type-tests",
+     "concept": "Designing with polymorphism",
+     "level": "evaluate",
+     "stem": "This function must be edited every time a new kind of shape is added to the program. Which redesign removes that need?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "def area(shape):\n    if type(shape) == Square:\n        return shape.side ** 2\n    elif type(shape) == Circle:\n        return 3.14159 * shape.radius ** 2",
+      "verify": {
+       "expect": "output",
+       "output": "9 9",
+       "program": "class Square(object):\n    def __init__(self, side):\n        self.side = side\n    def area(self):\n        return self.side ** 2\n\nclass Circle(object):\n    def __init__(self, radius):\n        self.radius = radius\n\ndef area(shape):\n    if type(shape) == Square:\n        return shape.side ** 2\n    elif type(shape) == Circle:\n        return 3.14159 * shape.radius ** 2\n\nprint(area(Square(3)), Square(3).area())"
+      }
+     },
+     "options": [
+      {
+       "text": "Give every shape class its own `area` method, and have callers run `shape.area()`.",
+       "feedback": "Each class supplies its own formula under a shared name. A new shape brings its own `area`, and existing callers need no change.",
+       "correct": true
+      },
+      {
+       "text": "Give each class a method with its own name, such as `circleArea`, and choose it with an `if`.",
+       "feedback": "The `if` is still there, only with method names in place of formulas. It grows with every new shape."
+      },
+      {
+       "text": "Put all of the shapes in one class with a `kind` variable, and test that variable in `area`.",
+       "feedback": "This moves the chain of tests to another place. Adding a shape still means editing the same method."
+      },
+      {
+       "text": "Move the function into a parent class `Shape`, and have it test the type of `self`.",
+       "feedback": "Now the parent must know about each of its subclasses. A new subclass would force a change in the parent."
+      }
+     ],
+     "hint": "Who knows best how to compute the area of a `Hexagon` that will be written next year?",
+     "explanation": "When several classes offer the same general behavior, give the method the same name in each and let the object select its own version. Callers then depend on the shared interface and not on a list of known types.",
+     "ref": "Section 10.4, \"Polymorphic Methods\" (p. 312)"
+    },
+    {
+     "id": "shared-data-pool",
+     "concept": "What object-oriented programming changes",
+     "level": "understand",
+     "stem": "In a program of twenty functions, most of them read and modify the same few global lists. Fixing one function keeps breaking others. How does the object-oriented style attack this problem?",
+     "options": [
+      {
+       "text": "It divides the data among objects, each of which manages its own part.",
+       "feedback": "The trouble comes from many functions changing one data pool. Giving each piece of data one responsible object limits who can upset it.",
+       "correct": true
+      },
+      {
+       "text": "It does away with assignment, so that data cannot change once created.",
+       "feedback": "That describes functional programming. Objects are meant for modeling data that do change their state."
+      },
+      {
+       "text": "It breaks long code into functions that communicate by way of parameters.",
+       "feedback": "That describes procedural programming, which this program already uses. The functions still share the same data."
+      },
+      {
+       "text": "It gives all objects access to one data pool, so that they stay in step.",
+       "feedback": "A pool open to everyone is the cause of the trouble. Well-designed objects depend on each other as little as possible."
+      }
+     ],
+     "hint": "What do the twenty functions have in common that makes them break each other?",
+     "explanation": "Procedural code runs into trouble when many subprograms share and modify common data. The object-oriented style still allows data to change, but divides it into small units, each managed by one object, so that a change inside one component is less likely to break the others.",
+     "ref": "Section 10.4, \"The Costs and Benefits of Object-Oriented Programming\" (pp. 312–313)"
+    },
+    {
+     "id": "when-not-to",
+     "concept": "Choosing a programming style",
+     "level": "evaluate",
+     "stem": "A 15-line script reads a file of temperatures and prints their average. It works and is easy to read. A teammate wants it rewritten with the classes `TemperatureReader`, `Averager` and `ReportPrinter`. Which reply is best supported by the chapter?",
+     "options": [
+      {
+       "text": "Keep the script: for a short numerical task like this, classes would add more than they simplify.",
+       "feedback": "The chapter says that many small problems are solved well in other styles, and that numerical computations often look contrived as classes.",
+       "correct": true
+      },
+      {
+       "text": "Rewrite it: object-oriented code is the better design for a program of any size or purpose.",
+       "feedback": "The chapter warns that this style can be overused. Its benefits come from controlling complexity, and there is little here to control."
+      },
+      {
+       "text": "Rewrite it: three classes now will save work, because other programs can always inherit from them.",
+       "feedback": "Reuse that nobody has asked for is a guess, and badly designed hierarchies bring hidden interactions of their own."
+      },
+      {
+       "text": "Keep the script: classes cannot represent numerical work, so an average has to be a function.",
+       "feedback": "The advice is sound but the reason is not. The `Rational` class does numerical work; the issue is whether classes make this task clearer."
+      }
+     ],
+     "hint": "What problem are classes meant to solve, and does this script have it?",
+     "explanation": "No style is best for every problem. Imperative code suits short sequences, functions suit work that divides into subproblems, and objects suit larger systems whose data change over time. Good design and common sense decide.",
+     "ref": "Section 10.4, \"The Costs and Benefits of Object-Oriented Programming\" (pp. 312–313)"
+    },
+    {
+     "id": "precondition-gap",
+     "concept": "Checking preconditions",
+     "level": "analyze",
+     "stem": "The docstring promises to reject any position outside 1 to the number of scores. What does this program print?",
+     "code": {
+      "language": "python",
+      "label": "Python",
+      "text": "class Student(object):\n    def __init__(self, number):\n        self.scores = [0] * number\n\n    def setScore(self, i, score):\n        \"\"\"Resets the ith score, counting from 1.\n        Precondition: 1 <= i <= number of scores.\"\"\"\n        if i < 0 or i > len(self.scores):\n            raise RuntimeError(\"i is out of range\")\n        self.scores[i - 1] = score\n\ns = Student(3)\ns.setScore(0, 95)\nprint(s.scores)",
+      "verify": {
+       "expect": "output"
+      }
+     },
+     "options": [
+      {
+       "text": "`[0, 0, 95]`",
+       "feedback": "The test rejects only positions below 0, so 0 passes. `i - 1` is then -1, and the *last* score is overwritten.",
+       "correct": true
+      },
+      {
+       "text": "`[95, 0, 0]`",
+       "feedback": "This treats 0 as the first position. The method subtracts 1, so index 0 is reached with `i` equal to 1."
+      },
+      {
+       "text": "`[0, 0, 0]`",
+       "feedback": "A rejected call would raise an exception, not leave the list alone in silence. And this call is not rejected."
+      },
+      {
+       "text": "`RuntimeError`",
+       "feedback": "That is what the docstring promises, but compare it with the code: `0 < 0` is false, so nothing is raised."
+      }
+     ],
+     "hint": "Evaluate the condition of the `if` with `i` equal to 0. Then work out the index.",
+     "explanation": "The check must match the stated precondition exactly: here it should be `if i < 1 or i > len(self.scores)`. Values right at the boundary, such as 0, 1, the length and one more, are the ones to test, because that is where such slips hide.",
+     "ref": "Chapter 10, \"Fail-Safe Programming\" (pp. 314–315)"
+    }
+   ]
+  }
+ ]
+}
